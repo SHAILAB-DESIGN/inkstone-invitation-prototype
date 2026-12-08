@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<title>机构专属礼遇 · 书生·端砚</title>
+<link rel="icon" type="image/svg+xml" href="./favicon.svg">
+<meta name="description" content="验证机构专属邀请码，领取专属体验席位与墨点礼遇。">
+<script>
+/* 主题预置：避免浅色用户首帧闪白/闪黑。默认暗色。 */
+(function () {
+  try {
+    var p = new URLSearchParams(location.search).get('theme');
+    var s = localStorage.getItem('inkstone-theme');
+    var t = (p === 'light' || p === 'dark') ? p : s;
+    if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
+  } catch (e) {}
+})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600&family=Cormorant+Garamond:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+
+<div class="stage" data-state="entry">
+
+  <!-- ============ 背景：Drift 就绪前 / 加载失败时显示点阵兜底 ============ -->
+  <div class="atmos" aria-hidden="true">
+    <canvas class="atmos__dotted-glow" id="dottedGlow"></canvas>
+  </div>
+
+  <!-- Drift 字符场挂载点：固定铺满视口的背景层，不参与文档流，
+       任何宽度下都不会在内容下方撑出一个独立模块 -->
+  <!-- 超细 1px 单色粒子波浪地形（双主题自适应） -->
+  <canvas class="luminous-fold" id="luminousFold" aria-hidden="true"></canvas>
+
+  <!-- ============ 顶栏 ============ -->
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="书生·端砚 首页">
+      <svg class="brand__logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 431 120" fill="none" aria-hidden="true" focusable="false"><path d="M47.8074 67.2773C50.2075 67.2773 52.1074 69.1773 52.1074 71.5773V77.2773C52.1074 79.6773 50.2075 81.5773 47.8074 81.5773C45.4074 81.5773 43.5074 79.6773 43.5074 77.2773V71.5773C43.5074 69.1773 45.4074 67.2773 47.8074 67.2773Z" fill="var(--logo-mark)"/>
+<path d="M75.7074 67.2773C78.1074 67.2773 80.0074 69.1773 80.0074 71.5773V77.2773C80.0074 79.6773 78.1074 81.5773 75.7074 81.5773C73.3074 81.5773 71.4073 79.6773 71.4073 77.2773V71.5773C71.4073 69.1773 73.3074 67.2773 75.7074 67.2773Z" fill="var(--logo-mark)"/>
+<path d="M43.9074 31.7773C54.9074 27.6773 69.4074 27.6773 80.3074 32.2773C96.0074 38.7773 100.807 56.8773 97.4074 72.1773C101.207 73.0773 107.107 76.8773 104.107 85.0773C101.607 92.0773 94.3074 95.1774 88.8074 94.3773C77.2074 111.877 45.6074 111.477 33.7074 94.3773C30.1074 94.6774 22.2074 93.1773 19.1074 85.0773C15.8074 76.7773 22.1074 72.6773 25.7074 72.0773C23.5074 61.8773 24.6074 50.2773 30.8074 41.5773L15.1074 44.4773L18.9074 31.8773L35.4074 36.5773C35.5074 36.4773 35.6074 36.3773 35.8074 36.2773L29.6074 31.8773L37.6074 22.5773L43.8074 31.7773H43.9074ZM83.6074 50.1773C76.5074 47.4773 69.8074 53.0773 62.5074 53.0773C55.2074 53.0773 48.5074 47.4773 39.9074 50.1773C30.0074 53.1773 30.8074 65.8773 31.9074 72.0773C32.8074 77.0773 33.8074 84.2773 33.8074 84.2773C32.3074 84.2773 29.0074 82.5773 26.8074 76.0773H26.5074C25.4074 76.3773 23.9074 76.9773 23.1074 78.0773C22.5074 78.8773 21.7074 80.3773 22.8074 83.3773C24.9074 89.3773 30.7074 90.5773 33.4074 90.3773L35.8074 90.1773L37.1074 92.1773C39.3074 95.5773 47.6074 103.377 61.5074 103.377C75.4074 103.377 83.4074 95.5773 85.4074 92.2773L86.8074 89.9773L89.4074 90.3773C93.4074 90.9773 98.8074 88.5773 100.407 83.4773C101.407 80.3773 100.707 78.9773 100.107 78.1773C99.3074 77.1773 97.8074 76.3773 96.4074 75.9773H96.2074C94.8074 79.6773 92.4074 83.8773 89.6074 84.1773C89.6074 84.1773 90.6074 78.5773 91.3074 71.9773C92.2074 63.7773 93.2074 53.7773 83.6074 50.1773Z" fill-rule="evenodd" clip-rule="evenodd" fill="var(--logo-mark)"/>
+<path d="M61.8074 11.7773C71.9074 11.7773 79.8074 19.6773 78.2074 28.7773C72.2074 24.7773 51.5074 24.7773 45.5074 28.7773C43.8074 19.6773 51.8074 11.7773 61.9074 11.7773H61.8074Z" fill="var(--logo-mark)"/>
+<path d="M164.388 38.0102L164.915 37.4841C185.431 39.4569 182.735 53.1344 175.633 49.9781C173.463 45.8353 168.334 40.9035 164.388 38.0102ZM152.815 51.4247V66.1544H163.534L164.651 51.4247H152.815ZM176.356 62.735L182.669 67.9956C182.143 68.5217 181.42 68.9162 180.039 69.1135C179.578 80.8183 178.461 87.3941 175.633 89.6298C173.792 91.1422 171.293 91.8656 167.808 91.8656C167.808 89.9586 167.545 88.3147 166.558 87.4598C165.375 86.4735 162.745 85.6186 159.983 85.0926L160.048 84.172C162.876 84.435 167.545 84.7638 168.926 84.7638C170.044 84.7638 170.57 84.6323 171.03 84.172C172.411 82.9883 173.134 77.2017 173.463 68.0614H152.815V93.8383C152.815 94.6274 149.922 96.3371 147.489 96.3371H146.174V68.0614H124.079L123.487 66.1544H146.174V51.4247H128.879L128.288 49.5177H146.174V35.1826L154.919 36.0375C154.788 36.8923 154.328 37.5499 152.815 37.7472V49.5177H164.125L166.887 46.3614L173.068 51.2274C172.608 51.7535 172.016 51.9508 170.833 52.1481L169.846 66.1544H172.871L176.356 62.735Z" fill="var(--logo-ink)"/>
+<path d="M237.445 91.4053L241.654 86.1447C241.654 86.1447 246.388 89.6956 249.281 92.2601C249.084 92.9835 248.427 93.3122 247.44 93.3122H188.653L188.061 91.4053H215.022V71.8753H196.215L195.689 69.9683H215.022V53.2659H202.002C198.122 59.7759 193.519 65.0365 188.39 68.982L187.535 68.3901C192.861 61.0253 198.188 49.3862 200.818 37.5499L210.09 40.3775C209.827 41.1666 209.038 41.7584 207.525 41.6926C206.21 45.112 204.698 48.3341 203.054 51.359H215.022V35.5114L224.162 36.432C224.03 37.4184 223.504 38.0759 221.795 38.339V51.359H234.091L238.103 46.4271C238.103 46.4271 242.574 49.6493 245.533 52.2138C245.336 52.9371 244.678 53.2659 243.692 53.2659H221.795V69.9683H231.856L235.933 64.9708C235.933 64.9708 240.536 68.3902 243.363 70.8232C243.232 71.5465 242.508 71.8753 241.588 71.8753H221.795V91.4053H237.445Z" fill="var(--logo-ink)"/>
+<circle cx="265.357" cy="63.0596" r="3.46092" fill="var(--logo-ink)"/>
+<path d="M287.288 36.169L288.011 35.8402C301.952 41.5611 295.508 51.885 290.51 47.019C290.51 43.4023 288.866 39.1281 287.288 36.169ZM304.122 51.7535H282.028L281.501 49.8465H296.626L299.914 45.3093C299.914 45.3093 303.662 48.3999 305.898 50.7014C305.7 51.4247 305.043 51.7535 304.122 51.7535ZM283.671 54.5811L284.658 54.1865C297.086 69.1135 289.195 80.7526 286.17 75.0974C286.433 70.3629 286.17 61.0253 283.671 54.5811ZM296.494 53.7262L304.517 55.5017C304.319 56.3565 303.596 56.9483 302.084 57.0141C300.571 62.9323 298.138 71.3492 295.574 78.5826C298.401 77.7277 301.229 76.8071 304.122 75.8207L304.319 76.6098C300.111 79.6347 294.258 83.5801 286.039 88.1174C285.776 88.9722 285.184 89.6956 284.526 89.9586L280.91 82.4622C283.606 81.9362 288.275 80.7526 293.535 79.1744C294.653 71.2177 295.837 61.0253 296.494 53.7262ZM341.538 60.9595H324.638C322.797 63.3268 320.496 66.0886 318.457 68.1271H333.647L336.277 65.1023L342.459 69.6395C342.064 70.1656 341.144 70.6917 339.894 70.9547V88.9722C339.894 93.1807 339.171 95.4822 333.45 96.074C333.384 94.3643 333.253 92.8519 332.792 91.9313C332.266 91.0765 331.477 90.4847 329.833 90.1559V89.1695C329.833 89.1695 332.529 89.3668 333.318 89.3668C334.107 89.3668 334.239 89.038 334.239 88.2489V70.0341H329.373V90.1559C329.373 90.4189 327.992 91.4053 325.691 91.4053H324.967V70.0341H320.101V91.7341C320.101 92.0628 318.72 93.0492 316.484 93.0492H315.695V70.0341H310.632V94.1671C310.632 94.7589 308.265 96.0083 305.963 96.0083H305.108V65.6283L311.027 68.1271H315.958C316.616 65.9571 317.339 63.1953 317.865 60.9595H303.793L303.267 59.0526H334.239L337.001 55.5674C336.212 55.7647 335.291 55.962 334.37 55.962H333.384V53.6605H312.671L310.698 56.6196L304.78 52.9371C305.24 52.4111 305.963 51.7535 306.687 51.2932V39.1281L314.841 39.9171C314.709 40.7062 314.117 41.2323 312.144 41.5611V51.7535H320.035V35.3799L327.663 36.1032C327.532 36.9581 326.94 37.5499 325.427 37.8129V51.7535H333.384V39.0623L341.341 39.8514C341.209 40.772 340.683 41.3638 338.908 41.6926V54.5811C338.908 54.7783 338.447 55.1071 337.724 55.3702C338.645 56.0935 341.472 58.1977 343.248 59.9074C343.05 60.6308 342.459 60.9595 341.538 60.9595Z" fill="var(--logo-mark)"/>
+<path d="M380.664 41.3638V74.3083C380.664 74.7686 378.954 75.9523 376.192 75.9523H375.272V37.0896L381.453 39.5884H398.353L401.18 36.2347L406.901 40.772C406.441 41.2981 405.717 41.7584 404.271 42.0214V73.585C404.271 73.9138 402.298 75.1632 399.602 75.1632H398.681V41.3638H380.664ZM357.649 84.3692H364.75V63.2611H357.649V84.3692ZM370.143 64.1817V88.9065C370.077 89.301 367.447 90.4847 365.605 90.4847H364.75V86.2762H357.649V91.8656C357.649 92.1944 355.939 93.5095 353.309 93.5095H352.388V69.0477C350.81 71.7438 349.1 74.2426 347.325 76.6098L346.338 75.9523C350.876 66.812 353.769 54.4496 355.281 43.3365H347.39L346.864 41.4296H365.013L368.367 37.0238C368.367 37.0238 372.313 40.1144 374.68 42.2844C374.483 43.0078 373.891 43.3365 372.904 43.3365H361.528C360.476 49.452 358.832 55.2386 356.597 60.565L358.503 61.3541H364.159L366.855 58.3292L372.707 62.8665C372.378 63.3926 371.392 63.9186 370.143 64.1817ZM407.098 80.0292L407.296 88.9722C408.742 89.5641 409.071 90.2874 409.071 91.2738C409.071 93.378 406.901 94.6274 399.536 94.6274H395.13C390.462 94.6274 389.673 93.378 389.673 89.8271V76.5441C386.976 84.8953 381.124 91.471 368.433 96.3371L367.775 95.285C387.503 84.8295 386.319 69.5738 386.319 46.8217L394.473 47.6108C394.341 48.5314 393.684 49.189 392.171 49.3862C392.04 56.7511 392.04 63.3268 391.251 69.1792L396.84 69.7711C396.774 70.5601 396.117 71.152 394.867 71.3492V88.4462C394.867 89.2353 395.065 89.4983 396.511 89.4983H399.931C401.443 89.4983 402.561 89.4983 403.021 89.4325C403.613 89.4325 403.81 89.301 404.139 88.6435C404.599 87.5913 405.389 83.7774 406.243 80.0292H407.098Z" fill="var(--logo-mark)"/></svg>
+      <span class="sr">书生·端砚</span>
+    </a>
+
+    <nav class="topbar__right">
+      <div class="pop-wrap">
+        <button class="linkbtn" id="rulesBtn" aria-expanded="false" aria-controls="rulesPop">活动说明</button>
+        <div class="pop" id="rulesPop" role="dialog" aria-label="活动说明" hidden>
+          <p class="pop__title">专属礼遇说明</p>
+          <dl class="pop__list">
+            <div><dt>生成模型 RPM</dt><dd>50</dd></div>
+            <div><dt>决策模型 RPM</dt><dd>200</dd></div>
+            <div><dt>TPM</dt><dd>100 / 2M</dd></div>
+            <div><dt>墨点周期</dt><dd>一次性</dd></div>
+            <div><dt>墨点有效期</dt><dd>发放日 + 180 天</dd></div>
+          </dl>
+          <p class="pop__note">1000 墨点 = 50 Mtokens。礼遇由机构定向发放，不可转让。</p>
+        </div>
+      </div>
+      <span class="topbar__div" aria-hidden="true"></span>
+      <button class="themebtn" id="themeBtn" type="button" aria-label="切换到浅色模式" aria-pressed="true">
+        <svg class="i-sun" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+          <circle cx="12" cy="12" r="4"/>
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+        </svg>
+        <svg class="i-moon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+          <path d="M20.5 14.3A8.5 8.5 0 0 1 9.7 3.5a8.5 8.5 0 1 0 10.8 10.8Z"/>
+        </svg>
+      </button>
+    </nav>
+  </header>
+
+  <!-- ============ 主体 ============ -->
+  <main class="main">
+
+    <!-- ---------- 左右装饰配图（晶体点阵 / 原子轨道） ----------
+         纯装饰，宽屏才出现：
+         - 效果：图的一半落在框内、叠在那一版之上（像压在纸上的水印），
+           框外那一半直接裁掉不画 —— 见 CSS 里 clip-path 那两条
+         - z-index 由 CSS 给到 pane 之上（1 > auto），所以是"盖在卡片上"，
+           不是沉在卡片下面
+         - alt="" + aria-hidden ⇒ 不进无障碍树，读屏不会念文件名
+         - pointer-events: none 由 CSS 给：图压在输入框上方，不能拦点击
+         - 定位：图的水平中心对准 pane 的左右描边，永远一半一半 -->
+    <img class="main__deco main__deco--left"  src="assets/deco-left.png"  alt="" aria-hidden="true" draggable="false">
+    <img class="main__deco main__deco--right" src="assets/deco-right.png" alt="" aria-hidden="true" draggable="false">
+
+    <!-- ---------- 状态一：领取礼遇 ---------- -->
+    <section class="pane pane--entry" id="paneEntry">
+      <div class="pane__spot-border" aria-hidden="true"></div>
+      <div class="pane__spot-fill" aria-hidden="true"></div>
+      <div class="pane__dots" aria-hidden="true"></div>
+      <div class="pane__dots-lit" aria-hidden="true"></div>
+      <!-- 卡片内纯矢量 1px 星轨/经纬弧线水印（宽屏两侧自然填实，零噪点） -->
+      <svg class="pane__orbits" viewBox="0 0 726 560" preserveAspectRatio="xMidYMid slice" fill="none" aria-hidden="true" focusable="false">
+        <!-- 左侧大半径同心星轨弧线 -->
+        <circle class="orbit-line" cx="-46" cy="248" r="218" stroke-width="1" vector-effect="non-scaling-stroke" />
+        <circle class="orbit-line orbit-line--dash" cx="-46" cy="248" r="258" stroke-width="1" stroke-dasharray="2 6" vector-effect="non-scaling-stroke" />
+        <path class="orbit-line orbit-line--faint" d="M 0 112 Q 112 248 44 436" stroke-width="1" vector-effect="non-scaling-stroke" />
+        <circle class="orbit-node" cx="171" cy="226" r="2.2" stroke-width="1" vector-effect="non-scaling-stroke" />
+        <circle class="orbit-node orbit-node--blue" cx="130" cy="392" r="2" stroke-width="1" vector-effect="non-scaling-stroke" />
+        <!-- 右侧非对称呼应经纬弧线 -->
+        <circle class="orbit-line" cx="772" cy="306" r="236" stroke-width="1" vector-effect="non-scaling-stroke" />
+        <circle class="orbit-line orbit-line--dash" cx="772" cy="306" r="192" stroke-width="1" stroke-dasharray="2 6" vector-effect="non-scaling-stroke" />
+        <path class="orbit-line orbit-line--faint" d="M 726 124 Q 608 268 688 456" stroke-width="1" vector-effect="non-scaling-stroke" />
+        <circle class="orbit-node orbit-node--blue" cx="556" cy="212" r="2.2" stroke-width="1" vector-effect="non-scaling-stroke" />
+        <circle class="orbit-node" cx="598" cy="388" r="1.8" stroke-width="1" vector-effect="non-scaling-stroke" />
+      </svg>
+      <div class="pane__folio pane__folio--top" aria-hidden="true">
+        <span class="pane__folio-l"><i class="pane__pip"></i>INSTITUTIONAL INVITE</span>
+        <span class="pane__folio-r">SAGE · INKSTONE / 2026</span>
+      </div>
+      <div class="earthrise">
+        <canvas class="earthrise__canvas" id="earthriseCanvas" role="img" aria-label="地球从月球地平线升起的 ASCII 动画"></canvas>
+      </div>
+
+      <h1 class="headline">从一个灵感开始共创</h1>
+
+      <div class="offer reveal" data-reveal="2">
+        <p class="offer__org" id="orgName">上海人工智能实验室</p>
+        <p class="offer__seat" id="orgSeat">专属体验席位</p>
+        <p class="offer__points">
+          <span class="offer__num" data-mono>100,000</span>
+          <span class="offer__unit">墨点</span>
+        </p>
+        <p class="offer__equiv">≈ 5,000 Mtokens</p>
+      </div>
+
+      <div class="act reveal" data-reveal="3">
+        <!-- A 版：需邀请码 -->
+        <div class="act__code" id="actCode">
+          <div class="input input--solo">
+            <input id="code" name="code" type="text" inputmode="text" autocomplete="one-time-code"
+                   value="LABBN6R2" spellcheck="false" placeholder="输入机构邀请码">
+            <button class="input__paste" id="pasteBtn" type="button" title="粘贴">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <span class="sr">粘贴</span>
+            </button>
+          </div>
+          <button class="btn btn--primary btn--block" id="verifyBtn" type="button">
+            <span>验证邀请码</span>
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          </button>
+        </div>
+
+        <!-- B 版：免邀请码 / 登录态 -->
+        <div class="act__direct" id="actDirect" hidden>
+          <div class="account" id="accountInfo" aria-label="当前登录账号" hidden>
+            <div class="account__row">
+              <div class="account__identity">
+                <p class="account__name">书生小李 <span aria-hidden="true">·</span> <span data-mono>138****8001</span></p>
+                <p class="account__uid">UID <span data-mono>512300772</span></p>
+              </div>
+              <button class="linkbtn account__change" id="changePhoneBtn" type="button"
+                      aria-haspopup="dialog" aria-controls="modalRoot">更换手机号</button>
+            </div>
+
+            <div class="email-verify" id="emailVerify" aria-labelledby="emailVerifyTitle" hidden>
+              <h3 class="email-verify__title" id="emailVerifyTitle">验证机构邮箱</h3>
+
+              <div class="email-verify__row">
+                <div class="email-verify__field" id="emailStep1">
+                  <label class="sr" for="orgEmail">机构邮箱</label>
+                  <div class="input">
+                    <input id="orgEmail" type="email" inputmode="email" autocomplete="email"
+                           placeholder="请输入机构邮箱" aria-describedby="emailError">
+                  </div>
+                </div>
+
+                <div class="email-verify__field" id="emailStep2" hidden>
+                  <label class="sr" for="emailOtp">邮箱验证码</label>
+                  <div class="input">
+                    <input id="emailOtp" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code"
+                           value="246810" placeholder="请输入邮箱验证码" aria-describedby="emailError">
+                  </div>
+                </div>
+
+                <div class="email-verify__nav">
+                  <button class="email-verify__arrow" id="emailBackBtn" type="button"
+                          aria-label="上一步：返回机构邮箱" hidden>
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+                  </button>
+                  <button class="email-verify__arrow" id="emailSendBtn" type="button"
+                          aria-label="下一步：获取邮箱验证码">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                  </button>
+                </div>
+              </div>
+
+              <!-- 报错文案与手机号 / 验证码两处同款：可见的 .hint--err + role=alert 播报，
+                   不再只是 sr（只有读屏能听到，看得见的人只看到红框不知道为什么） -->
+              <p class="hint hint--err" id="emailError" role="alert" hidden></p>
+            </div>
+          </div>
+
+          <button class="btn btn--primary btn--block" id="claimBtn" type="button">
+            <span id="claimLabel">领取专属墨点</span>
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          </button>
+        </div>
+
+        <!-- 异常：整句收进胶囊容器（席位抢光 / 活动到期）
+             需邀请码和免邀请码都用这一块给结论，不再先摆一道输入框 -->
+        <div class="act__halt" id="actHalt" hidden>
+          <p id="actHaltText" role="status"></p>
+        </div>
+        <!-- 「返回」：只有需邀请码方案有，落在提示条下方原来的说明行位置 -->
+        <button class="linkbtn act__back" id="haltBackBtn" type="button" hidden>
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+          <span>返回</span>
+        </button>
+
+        <p class="act__note" id="actNote">验证后使用手机号注册或登录，礼遇自动发放至账户</p>
+      </div>
+      <div class="pane__folio pane__folio--bot" aria-hidden="true">
+        <span class="pane__folio-l">DIRECT ACCESS · TIER I</span>
+        <span class="pane__folio-r">NO. LAB-2026-01</span>
+      </div>
+    </section>
+
+    <!-- ---------- 状态二：已领取 ---------- -->
+    <section class="pane pane--success" id="paneSuccess" hidden>
+      <div class="pane__spot-border" aria-hidden="true"></div>
+      <div class="pane__spot-fill" aria-hidden="true"></div>
+      <div class="pane__dots" aria-hidden="true"></div>
+      <div class="pane__dots-lit" aria-hidden="true"></div>
+      <!-- 卡片内纯矢量 1px 星轨/经纬弧线水印（宽屏两侧自然填实，零噪点） -->
+      <svg class="pane__orbits" viewBox="0 0 726 560" preserveAspectRatio="xMidYMid slice" fill="none" aria-hidden="true" focusable="false">
+        <!-- 左侧大半径同心星轨弧线 -->
+        <circle class="orbit-line" cx="-46" cy="248" r="218" stroke-width="1" vector-effect="non-scaling-stroke" />
+        <circle class="orbit-line orbit-line--dash" cx="-46" cy="248" r="258" stroke-width="1" stroke-dasharray="2 6" vector-effect="non-scaling-stroke" />
+        <path class="orbit-line orbit-line--faint" d="M 0 112 Q 112 248 44 436" stroke-width="1" vector-effect="non-scaling-stroke" />
+        <circle class="orbit-node" cx="171" cy="226" r="2.2" stroke-width="1" vector-effect="non-scaling-stroke" />
+        <circle class="orbit-node orbit-node--blue" cx="130" cy="392" r="2" stroke-width="1" vector-effect="non-scaling-stroke" />
+        <!-- 右侧非对称呼应经纬弧线 -->
+        <circle class="orbit-line" cx="772" cy="306" r="236" stroke-width="1" vector-effect="non-scaling-stroke" />
+        <circle class="orbit-line orbit-line--dash" cx="772" cy="306" r="192" stroke-width="1" stroke-dasharray="2 6" vector-effect="non-scaling-stroke" />
+        <path class="orbit-line orbit-line--faint" d="M 726 124 Q 608 268 688 456" stroke-width="1" vector-effect="non-scaling-stroke" />
+        <circle class="orbit-node orbit-node--blue" cx="556" cy="212" r="2.2" stroke-width="1" vector-effect="non-scaling-stroke" />
+        <circle class="orbit-node" cx="598" cy="388" r="1.8" stroke-width="1" vector-effect="non-scaling-stroke" />
+      </svg>
+      <div class="pane__scan-clip" aria-hidden="true"><div class="pane__scan-beam"></div></div>
+      <div class="pane__folio pane__folio--top" aria-hidden="true">
+        <span class="pane__folio-l"><i class="pane__pip is-active"></i>PRIVILEGE ACTIVATED</span>
+        <span class="pane__folio-r">STATUS · BOUND</span>
+      </div>
+      <!-- 彩蛋位：透明背景可拖拽 8×8 Bayer 抖动地球 -->
+      <div class="globe-egg" id="bayerGlobe" role="img" aria-label="可拖拽旋转的 Bayer 抖动地球" title="按住可拖拽旋转"></div>
+      <!-- 保留印章 DOM（视觉上由上方彩蛋地球接管顶部焦点） -->
+      <div class="seal seal--hidden" aria-hidden="true">
+        <canvas class="seal__mark" id="sealAscii"></canvas>
+      </div>
+      <h2 class="headline headline--sm">专属墨点礼遇已领取</h2>
+
+      <div class="cert reveal" data-reveal="3">
+        <!-- 信封内里 + 左右折翼（在信笺之下）：实色填充 + 发丝描边 -->
+        <div class="cert__env" aria-hidden="true">
+          <svg viewBox="0 0 440 260" preserveAspectRatio="none" focusable="false">
+            <path d="M8 26 L8 16 Q8 8 16 8 L134 260 L8 260 Z"
+                  fill="var(--env-flap)" stroke="var(--env-edge)" stroke-width="1" vector-effect="non-scaling-stroke" />
+            <path d="M432 26 L432 16 Q432 8 424 8 L306 260 L432 260 Z"
+                  fill="var(--env-flap)" stroke="var(--env-edge)" stroke-width="1" vector-effect="non-scaling-stroke" />
+          </svg>
+        </div>
+
+        <!-- 信笺：从信封里抽出来的那一页 -->
+        <article class="cert__sheet">
+          <p class="cert__org" id="certOrg">上海人工智能实验室 · 专属体验席位</p>
+          <p class="cert__num"><span data-mono id="certPoints">0</span><span class="cert__unit">墨点</span></p>
+          <p class="cert__sub"><span>≈ 5,000 Mtokens</span> · <span>发放日起 180 天有效</span></p>
+          <dl class="cert__meta">
+            <div><dt>领取账号</dt><dd data-mono id="certAccount">188****7355</dd></div>
+            <div><dt>领取时间</dt><dd data-mono id="certTime">2026/12/03 13:26</dd></div>
+          </dl>
+        </article>
+
+        <!-- 信封前片：压住信笺下沿。折边的“影子”用噪点铺一条带，
+             不用模糊投影，保持实色 + 发丝边 -->
+        <div class="cert__pocket" aria-hidden="true">
+          <svg viewBox="0 0 440 130" preserveAspectRatio="none" focusable="false">
+            <defs>
+              <filter id="certGrain" x="-5%" y="-30%" width="110%" height="160%">
+                <feTurbulence type="fractalNoise" baseFrequency="1.15" numOctaves="1" stitchTiles="stitch" result="noise" />
+                <feColorMatrix in="noise" type="matrix"
+                  values="0 0 0 0 0
+                          0 0 0 0 0
+                          0 0 0 0 0
+                          .9 .45 .12 0 -.34" result="dots" />
+                <feComposite in="SourceGraphic" in2="dots" operator="in" />
+              </filter>
+              <!-- 前片轮廓：折痕噪点全部裁在里面，不会糊到信笺或信封内里 -->
+              <clipPath id="certFront">
+                <path d="M0 55 L220 6 L440 55 L440 122 Q440 130 432 130 L8 130 Q0 130 0 122 Z" />
+              </clipPath>
+              <clipPath id="certCrease1"><path d="M0 55 L220 6 L440 55 L440 59 L220 10 L0 59 Z" /></clipPath>
+              <clipPath id="certCrease2"><path d="M0 55 L220 6 L440 55 L440 64 L220 15 L0 64 Z" /></clipPath>
+              <clipPath id="certCrease3"><path d="M0 55 L220 6 L440 55 L440 70 L220 21 L0 70 Z" /></clipPath>
+              <clipPath id="certCrease4"><path d="M0 55 L220 6 L440 55 L440 77 L220 28 L0 77 Z" /></clipPath>
+              <clipPath id="certCrease5"><path d="M0 55 L220 6 L440 55 L440 85 L220 36 L0 85 Z" /></clipPath>
+            </defs>
+
+            <!-- 袋面前片：实色填充 + 发丝描边 -->
+            <path d="M0 55 L220 6 L440 55 L440 122 Q440 130 432 130 L8 130 Q0 130 0 122 Z"
+                  fill="var(--env-front)" stroke="var(--env-edge)" stroke-width="1" vector-effect="non-scaling-stroke" />
+
+            <!-- 折痕：四层细噪点贴住袋口内侧，近折线密、往下散开，
+                 用来代替折边的模糊投影 -->
+            <g clip-path="url(#certFront)">
+              <g class="cert-crease cert-crease--5" clip-path="url(#certCrease5)"><rect x="-24" y="-40" width="488" height="220" fill="currentColor" filter="url(#certGrain)" /></g>
+              <g class="cert-crease cert-crease--4" clip-path="url(#certCrease4)"><rect x="-24" y="-40" width="488" height="220" fill="currentColor" filter="url(#certGrain)" /></g>
+              <g class="cert-crease cert-crease--3" clip-path="url(#certCrease3)"><rect x="-24" y="-40" width="488" height="220" fill="currentColor" filter="url(#certGrain)" /></g>
+              <g class="cert-crease cert-crease--2" clip-path="url(#certCrease2)"><rect x="-24" y="-40" width="488" height="220" fill="currentColor" filter="url(#certGrain)" /></g>
+              <g class="cert-crease cert-crease--1" clip-path="url(#certCrease1)"><rect x="-24" y="-40" width="488" height="220" fill="currentColor" filter="url(#certGrain)" /></g>
+            </g>
+          </svg>
+        </div>
+        <!-- 袋口轻扬半调墨点微尘（领取瞬间从 V 型折边上浮消散） -->
+        <canvas class="cert__motes" id="certMotes" aria-hidden="true"></canvas>
+      </div>
+
+      <button class="btn btn--primary" id="exploreBtn" type="button">
+        <span>立即开启探索</span>
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg>
+      </button>
+      <p class="act__note">席位已绑定至当前账号，可在「墨点账户」查看明细</p>
+      <div class="pane__folio pane__folio--bot" aria-hidden="true">
+        <span class="pane__folio-l">VERIFIED CREDENTIAL</span>
+        <span class="pane__folio-r">VALID · 180 DAYS</span>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ============ 页脚 ============ -->
+  <footer class="foot">
+    <p class="foot__links">
+      <a href="#" class="linkbtn linkbtn--sm">《平台服务协议》</a>
+      <a href="#" class="linkbtn linkbtn--sm">《个人信息保护政策》</a>
+    </p>
+  </footer>
+
+  <!-- ============ 原型切换（右下角） ============ -->
+  <div class="switch" id="switcher">
+    <div class="switch__seg" role="group" aria-label="版本切换">
+      <button type="button" class="seg is-on" data-ver="code" aria-pressed="true">需邀请码</button>
+      <button type="button" class="seg" data-ver="direct" aria-pressed="false">免邀请码</button>
+      <button type="button" class="seg" data-ver="account" aria-pressed="false">登录态</button>
+    </div>
+    <div class="switch__dots" id="standardStates" role="group" aria-label="异常状态切换">
+      <button type="button" class="dot is-on" data-ex="normal" aria-pressed="true"><i aria-hidden="true"></i>正常</button>
+      <button type="button" class="dot" data-ex="soldout" aria-pressed="false"><i aria-hidden="true"></i>席位抢光</button>
+      <button type="button" class="dot" data-ex="expired" aria-pressed="false"><i aria-hidden="true"></i>活动到期</button>
+    </div>
+    <div class="switch__dots" id="accountStates" role="group" aria-label="登录态流程切换" hidden>
+      <button type="button" class="dot is-on" data-account-state="normal" aria-pressed="true"><i aria-hidden="true"></i>直接领取</button>
+      <button type="button" class="dot" data-account-state="email" aria-pressed="false"><i aria-hidden="true"></i>邮箱验证</button>
+      <button type="button" class="dot" data-account-state="emailFailed" aria-pressed="false"><i aria-hidden="true"></i>邮箱验证未通过</button>
+    </div>
+  </div>
+
+</div>
+
+<!-- ============ 登录浮层 ============ -->
+<div class="modal-root" id="modalRoot" hidden>
+  <div class="modal-mask" data-close></div>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <button class="modal__close" id="modalClose" type="button" aria-label="关闭">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+    </button>
+
+    <header class="modal__head">
+      <h2 class="modal__title" id="modalTitle">领取专属礼遇</h2>
+      <p class="modal__sub">使用手机号注册或登录，礼遇将自动发放至账户</p>
+    </header>
+
+    <div class="modal__form">
+      <div class="field">
+        <label class="fieldlabel" for="phone">手机号</label>
+        <div class="input input--prefix">
+          <span class="input__prefix" data-mono>+86</span>
+          <input id="phone" type="tel" inputmode="numeric" maxlength="11" autocomplete="tel"
+                 placeholder="请输入手机号" aria-describedby="phoneErr">
+        </div>
+        <p class="hint hint--err" id="phoneErr" role="alert" hidden></p>
+      </div>
+      <div class="field">
+        <label class="fieldlabel" for="otp">验证码</label>
+        <div class="input">
+          <input id="otp" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code"
+                 placeholder="6 位验证码" aria-describedby="otpErr">
+          <button class="input__send" id="sendBtn" type="button">获取验证码</button>
+        </div>
+        <p class="hint hint--err" id="otpErr" role="alert" hidden>验证码有误，请重新获取</p>
+      </div>
+
+      <label class="check">
+        <input type="checkbox" id="agree">
+        <span class="check__box" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+        </span>
+        <span class="check__t">我已阅读并同意 <a href="#" class="linkbtn linkbtn--sm">《平台服务协议》</a> 与 <a href="#" class="linkbtn linkbtn--sm">《个人信息保护政策》</a></span>
+      </label>
+
+      <button class="btn btn--primary btn--block" id="submitBtn" type="button" disabled>登录并领取</button>
+      <p class="modal__foot">未注册的手机号将自动创建账号</p>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 邮箱已绑定其他账号 ============ -->
+<div class="modal-root" id="conflictRoot" hidden>
+  <div class="modal-mask" data-close></div>
+  <div class="modal modal--wide" id="conflictPanel" role="dialog" aria-modal="true"
+       aria-labelledby="conflictTitle" aria-describedby="conflictDesc">
+    <button class="modal__close" id="conflictClose" type="button" aria-label="关闭">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+    </button>
+
+    <header class="modal__head">
+      <h2 class="modal__title" id="conflictTitle">邮箱未通过验证</h2>
+      <p class="modal__sub" id="conflictDesc">该邮箱地址已绑定其他账号（UID <span data-mono id="conflictUid">285700222</span>），无法验证并绑定至当前账号，请选择：</p>
+    </header>
+
+    <div class="choice" id="conflictChoices" role="radiogroup" aria-label="继续绑定的方式">
+      <label class="choice__card">
+        <input type="radio" name="conflictChoice" value="reclaim">
+        <span class="choice__mark" aria-hidden="true"></span>
+        <span class="choice__body">
+          <span class="choice__title">注销该邮箱地址关联账号后，再绑定至当前账号</span>
+          <span class="choice__desc">注销账号会清空对应账号数据，建议登录查看关联账号资产，以免损失</span>
+        </span>
+      </label>
+      <label class="choice__card">
+        <input type="radio" name="conflictChoice" value="change">
+        <span class="choice__mark" aria-hidden="true"></span>
+        <span class="choice__body">
+          <span class="choice__title">更换其他邮箱地址绑定本账号</span>
+        </span>
+      </label>
+    </div>
+
+    <div class="modal__actions">
+      <button class="btn btn--ghost" id="conflictCancel" type="button">取消</button>
+      <button class="btn btn--primary" id="conflictConfirm" type="button" disabled>确认</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ Toast ============ -->
+<div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+
+<script src="./app.js"></script>
+<script src="./earthrise-scene.js" defer></script>
+<script src="./seal-ascii.js" defer></script>
+<script src="./luminous-fold.js" defer></script>
+<script src="./bayer-globe.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+{
+  "name": "inkstone-invitation-tob-prototype",
+  "version": "1.0.0",
+  "private": true,
+  "description": "书生·端砚机构定向邀请页原型",
+  "scripts": {
+    "build": "npm run build:background && npm run build:earthrise",
+    "build:background": "esbuild drift-background.src.js --bundle --format=iife --outfile=drift-background.js",
+    "build:earthrise": "esbuild earthrise-scene.src.js --bundle --format=iife --outfile=earthrise-scene.js --legal-comments=eof",
+    "test:background": "node test-background.cjs"
+  },
+  "dependencies": {
+    "asciify-engine": "^4.34.1"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "playwright-core": "^1.65.2"
+  }
+}

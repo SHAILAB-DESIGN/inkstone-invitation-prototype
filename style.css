@@ -1,0 +1,2348 @@
+/* =========================================================
+   机构专属礼遇 · 邀请页
+   设计系统：书生·端砚（Sage Design System）
+   Token 来源：sage-design-tokens.light-dark.json（双主题）
+   ---------------------------------------------------------
+   约束说明
+   - 颜色 / 圆角 / 间距 / 动效时长均映射自语义 Token
+   - 默认暗色：dark surface/Light → surface/White → surface/Fill 三级
+   - 系统无 shadow token：浮起靠 1px 描边 + 背景色阶；仅弹层使用一次
+     极轻投影作为已记录例外
+   - 强调色全页只有品牌蓝一支，面积 ≤5%
+   ========================================================= */
+
+/* ---------------------------------------------------------
+   字体资源：像素字体（机构名专用）
+   ---------------------------------------------------------
+   Fusion Pixel Font 10px proportional（zh_hans 子集）
+   - 授权 MIT（仓库 TakWolf/fusion-pixel-font），可商用；随包 OFL.txt 是它
+     融合的上游字体（ark-pixel 等）的许可，一并保留在 fonts/ 下
+   - 命名里的 10px 是设计尺寸：一个像素格对应 1 个设计像素。所以字号必须取
+     10 的整数倍（20 = 2 倍）才落在整格上、边缘锐利；取 20 以外的小数字号
+     会被重采样成糊边，等于用一个劣质黑体
+   - 为什么是 10px 档而不是 12px 档：这一档的笔画相对字面更粗，同样落在
+     20px 上比 12px 档（1.67 倍，且非整数）更接近"黑体"的密度，也刚好符合
+     页面需要的 20px 字号
+   - 体积：完整字库 1.5MB（10px 档 416KB woff2），这里子集到 975 字
+     （页面全部用字 + 机构名常用词），28KB；机构名来自 ?org= 参数，
+     若传入字库外的生僻字会逐字回落到 --font-sans（同为黑体，只是不带点阵），
+     视觉不崩但会混排
+   - font-display: swap：机构名不是 LCP 元素，宁可短暂回落后替换，
+     也不要为一行字阻塞首屏 */
+@font-face {
+  font-family: "Fusion Pixel";
+  src: url("fonts/fusion-pixel-10px-zh_hans-subset.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* ---------------------------------------------------------
+   主题：默认暗色
+   --------------------------------------------------------- */
+:root,
+[data-theme="dark"] {
+  /* 告诉浏览器这一套 token 是深色的：滚动条、原生控件、以及自动填充的底色/字色
+     都由 UA 按 color-scheme 挑色板。原来只有 <meta name="color-scheme" content="dark light">，
+     等于让 UA 自己看系统偏好猜 —— 系统是深色、页面被切成浅色时，UA 仍按深色算，
+     自动填充就给出白字（浅色卡片上等于白底白字）。见文末自动填充一节 */
+  color-scheme: dark;
+
+  /* 前景 */
+  --fg-strong: #FFFFFF;   /* dark text/Strong  = neutral-000 */
+  --fg-default: #CDCDCD;  /* dark text/Default = neutral-150 */
+  --fg-mute: #9E9E9E;     /* dark text/Mute    = neutral-300 */
+  --fg-faint: #717171;    /* dark text/Faint   = neutral-450 */
+
+  /* 底色：canvas < surface < fill < raised */
+  --bg-canvas: #101010;   /* dark surface/Light      = neutral-900 */
+  --bg-surface: #1B1B1B;  /* dark surface/White      = neutral-850 */
+  --bg-fill: #2B2B2B;     /* dark surface/Fill       = neutral-750 */
+  --bg-raised: #3C3C3C;   /* dark surface/Deep       = neutral-650 */
+
+  /* 线 */
+  --line-hair: #323232;   /* dark line/Light   = neutral-700 */
+  --line-base: #3C3C3C;   /* dark line/Default = neutral-650 */
+  --line-strong: #606060; /* dark line/Deep    = neutral-500 */
+
+  /* 入口态那一版的描边与角标：暗色取 line/Default（#3C3C3C 在 #101010 上
+     约 2:1，是"看得见但不抢"的发丝），不取 line/Deep —— #606060 做四角角标
+     会重到像 UI 控件边框 */
+  --pane-edge: #3C3C3C;
+
+  /* 强调 */
+  --accent: #76A1DA;      /* dark brand/blue-6 = blue-350 */
+  --accent-hover: #88ADDD;/* dark brand/blue-7 = blue-300 */
+  --accent-mid: #6495D6;  /* dark brand/blue-5 = blue-400 */
+  --accent-soft: #041E46; /* dark brand/blue-1 = blue-900 */
+  --accent-line: #0C3C80; /* dark brand/blue-2 = blue-800 */
+  --on-accent: #101010;   /* dark action/Invert */
+
+  /* ASCII 印章喷泉用的四档蓝：暗底取浅半段才跳得出来 */
+  --spark-1: #A0BDE4;     /* blue-250 */
+  --spark-2: #76A1DA;     /* blue-350 */
+  --spark-3: #5289D3;     /* blue-450 */
+  --spark-4: #3573C5;     /* blue-550 */
+
+  /* 墨水蓝：机构名专用。
+     light 走 brand/blue-7（#0C3C80，钢笔墨水那种压得住的黑蓝，纸上 10.1:1）；
+     dark 只走 brand/blue-6 = blue-350 —— blue-800 在 #101010 上只有 1.8:1，
+     肉眼等同不可见，所以暗色取同一语义槽里可读的那一档，保持"同一种墨"的语义 */
+  --ink-blue: #76A1DA;    /* dark brand/blue-6 = blue-350，对比度 7.1:1 */
+
+  /* 按钮：sage-demo-template/button.module.css 的 primary 变体
+     （color.primary / primaryForeground / primaryHover） */
+  --primary: #FFFFFF;
+  --primary-fg: #101010;
+  --primary-hover: #EEEEEE;
+  --btn-disabled-bg: #2B2B2B;   /* color.muted */
+  --btn-disabled-fg: #717171;   /* color.disabledForeground */
+  /* 主按钮禁用态：深色下 color.muted 与卡片 #1B1B1B 已能分层，沿用即可 */
+  --btn-primary-disabled-bg: #2B2B2B;
+  --btn-primary-disabled-fg: #717171;
+
+  /* 输入：input.theme.ts 的边框状态 border → borderStrong → input，聚焦不发光 */
+  --field-bg: #1B1B1B;            /* color.card */
+  --field-border: #3C3C3C;        /* color.border */
+  --field-border-hover: #545454;  /* color.borderStrong */
+  --field-border-focus: #C2C2BF;  /* color.input */
+  --field-placeholder: #9E9E9E;   /* color.mutedForeground */
+  --ring: #76A1DA;                /* color.ring */
+
+  /* 组件 */
+  --seg-active-bg: #3C3C3C;
+  /* 顶栏 / 页脚：垂直透明度渐变（贴边一侧 --bar-solid，朝内容一侧 --bar-clear）
+     - 与页面底色同色，只靠 alpha 渐隐，所以没有硬边
+     - 深色取 .92：贴边处真正压实，点阵在这里隐去，越靠内容越透
+     - 光提 alpha 不够：0→100% 的线性斜坡跨满 64px，平均覆盖率只有 alpha/2，
+       贴边处也只剩四成——所以由 --bar-hold 决定「压到哪儿开始放」，
+       剩下 50% 才开始渐隐，重色端才有分量，而 100% 处仍是全透明，衔接不变 */
+  --bar-solid: rgba(16, 16, 16, .92);
+  --bar-clear: rgba(16, 16, 16, 0);
+  /* 重色端压到 50% 才开始渐隐；两个主题共用，改这一处即可调浓淡 */
+  --bar-hold: 50%;
+  --modal-border: rgba(255, 255, 255, .09);
+  --shadow-pop: 0 18px 44px -18px rgba(0, 0, 0, .72);
+  --shadow-modal: 0 28px 72px -26px rgba(0, 0, 0, .82);
+  --toast-bg: #F2F2F2;
+  --toast-fg: #161616;
+  --mask: rgba(0, 0, 0, .62);        /* dark surface/Overlay = slate-alpha/900-060 */
+  --sel-bg: rgba(118, 161, 218, .26);
+
+  /* 品牌标：横版 logo 是双色矢量，暗底统一走纯白（官方深色底版本就是全白） */
+  --logo-mark: #FFFFFF;               /* 图形标 + 副标 */
+  --logo-ink: #FFFFFF;                /* 主字标 */
+
+  /* 动态点阵：弱前景点 + 品牌蓝辉光，随主题语义 Token 切换 */
+  --dot-color: var(--fg-faint);       /* text/Faint */
+  --dot-glow-color: var(--accent);    /* brand/blue-6 */
+  --drift-ink: var(--fg-faint);       /* neutral/450：深色背景中性灰字符 */
+  /* 零星散点：--drift-accent 是散点取色，ratio 是命中率。
+     抽签按格子算，而净空区里不少格子是空的，所以取值比 2% 略低，
+     换算到「看得见的字符」正好落在 2% 上下（实测 2.0%） */
+  --drift-accent: var(--accent-mid);  /* dark brand/blue-5 = blue-400：暗底上比灰字符浓一档，色相才读得出蓝 */
+  --drift-accent-ratio: .0114;
+  /* 窄屏：字符场直接垫在内容下面，靠不透明度压住正文 */
+  --drift-narrow-opacity: .44;
+
+  /* 状态：取 tokens.generated.json 的 error / statusWarning 三件套
+     error 内部还分三档：error（文字）/ errorBorder（控件边框）/ errorSurface（底），
+     输入框报错用的是 errorBorder —— 见 input.theme.ts 的 colorError 映射 */
+  --state-error: #E58B8A;          /* color.error */
+  --state-error-border: #C63E3E;   /* color.errorBorder */
+  --state-error-bg: #4B0A0A;       /* color.errorSurface */
+  --state-warn: #DFC39E;          /* color.statusWarningForeground */
+  --state-warn-bg: #3B260E;       /* color.statusWarningSurface */
+  --state-warn-subtle: #BF8F49;   /* color.statusWarningBorder */
+
+  /* 中性告知（席位抢光 / 活动到期）：结论性状态，不是需要纠正的错误，
+     用琥珀色会被读成"可以处理"。底色走 warm-gray 色阶（偏暖中性，和信封、
+     纸面同一族），取 --paper-bg 那一档 —— 色阶暗端的暖调极淡，只有这一档
+     摆在 #1B1B1B 卡片上还看得出是"暖"的灰 */
+  --state-neutral: #DCDCD9;       /* warm-gray-350 */
+  --state-neutral-bg: #32322E;    /* 与 --paper-bg 同档暖灰 */
+  --state-neutral-line: #45453F;  /* 与 --paper-line 同档暖发丝 */
+
+  /* 信笺与信封：只用 warm-gray 色阶（偏暖中性），暗色下纸比信封亮一档 */
+  --paper-bg: #32322E;            /* 纸面：比信封亮一档，纸上浮 */
+  --paper-line: #45453F;          /* 纸边 hairline */
+  --paper-rule: #383834;          /* 笺内横线 */
+  --env-back: #232320;            /* 信封内里 */
+  --env-flap: #232320;            /* 折翼：与内里同色，只靠发丝线分区 */
+  --env-front: #2A2A27;           /* 前片：袋面朝上，比内里亮一档 */
+  --env-edge: #403F3B;            /* 发丝描边 */
+  --env-grain: #000000;           /* 折边噪点 */
+}
+
+[data-theme="light"] {
+  /* 与 [data-theme="dark"] 那条对称：浅色页面就走浅色色板，UA 才不会把
+     自动填充的字色按深色方案给成白字 */
+  color-scheme: light;
+
+  --fg-strong: #1A2332;   /* text/Strong  = Inkstone ink / slate-900 */
+  --fg-default: #3A4556;  /* text/Default = slate-700 */
+  --fg-mute: #7A8394;     /* text/Mute    = slate-500 */
+  --fg-faint: #A8AFBB;    /* text/Faint   = slate-300 */
+
+  --bg-canvas: #F9F9F6;   /* surface/Background = warm-gray-100 */
+  --bg-surface: #FFFFFF;  /* surface/White */
+  --bg-fill: #F6F6F3;     /* surface/Fill  = warm-gray-150 */
+  --bg-raised: #EEEEEB;   /* surface/Deep  = warm-gray-250 */
+
+  --line-hair: #F3F3F0;   /* line/Light */
+  --line-base: #EEEEEB;   /* line/Default */
+  --line-strong: #D0D0CD; /* line/Deep */
+
+  /* 入口态那一版的描边与角标：浅色反过来取 line/Deep。line/Light #F3F3F0 和
+     页面底 #F9F9F6 只差一点点，做描边等于没画；#D0D0CD 才是真正的发丝 */
+  --pane-edge: #D0D0CD;
+
+  --accent: #1554A8;      /* brand/blue-6 */
+  --accent-hover: #0C3C80;/* brand/blue-7 */
+  --accent-mid: #3F7DCF;  /* brand/blue-5 */
+  --accent-soft: #F4F7FB; /* brand/blue-1 */
+  --accent-line: #DDE7F4; /* brand/blue-2 */
+  --on-accent: #FFFFFF;
+
+  /* ASCII 印章喷泉用的四档蓝：浅底取深半段，字符才咬得住 */
+  --spark-1: #5289D3;     /* blue-450 */
+  --spark-2: #3573C5;     /* blue-550 */
+  --spark-3: #205EB2;     /* blue-650 */
+  --spark-4: #104894;     /* blue-750 */
+
+  /* 墨水蓝：light 取 brand/blue-7，比页面已有的强调蓝（blue-6）再深一档，
+     接近蓝黑墨水压在白纸上的密度 */
+  --ink-blue: #0C3C80;    /* brand/blue-7 */
+
+  /* 按钮：浅色为深底白字，暗色为白底黑字 */
+  --primary: #1A2332;
+  --primary-fg: #FFFFFF;
+  --primary-hover: #3A4556;
+  --btn-disabled-bg: #F6F6F3;   /* color.muted */
+  --btn-disabled-fg: #A8AFBB;   /* color.disabledForeground */
+  /* 主按钮禁用态：按钮落在 surface/White 卡片上，color.muted(#F6F6F3) 与卡片
+     只差 1.04:1，整个按钮形状会消失、只剩一行浅字。因此底色取 surface/Deep、
+     文字取 text/Mute，既保留「不可点击」的灰，也让禁用按钮仍是一个可见的块。
+     文字类按钮（.input__send 等）继续用上面的 --btn-disabled-*，不跟着变深 */
+  --btn-primary-disabled-bg: #EEEEEB;
+  --btn-primary-disabled-fg: #7A8394;
+
+  --field-bg: #FFFFFF;            /* color.card */
+  --field-border: #EEEEEB;        /* color.border */
+  --field-border-hover: #D0D0CD;  /* color.borderStrong */
+  --field-border-focus: #C2C2BF;  /* color.input（双主题同值） */
+  --field-placeholder: #7A8394;   /* color.mutedForeground */
+  --ring: #1554A8;                /* color.ring */
+
+  --seg-active-bg: #FFFFFF;
+  /* 浅色取 .64：白底只需要一层薄遮盖就能压住点阵，比深色低一档 */
+  --bar-solid: rgba(249, 249, 246, .64);
+  --bar-clear: rgba(249, 249, 246, 0);
+  --modal-border: rgba(255, 255, 255, .7);
+  --shadow-pop: 0 18px 44px -20px rgba(26, 35, 50, .22);
+  --shadow-modal: 0 28px 72px -28px rgba(26, 35, 50, .32);
+  --toast-bg: rgba(26, 35, 50, .93);
+  --toast-fg: #FFFFFF;
+  --mask: rgba(26, 35, 50, .34);
+  --sel-bg: rgba(21, 84, 168, .14);
+
+  /* 浅底版：图形标与「端砚」取 brand/blue-7（#0C3C80），主字标取中性/900（#1A2332） */
+  --logo-mark: #0C3C80;
+  --logo-ink: #1A2332;
+
+  --drift-ink: #C2C2BF; /* warm-gray/450：浅暖灰背景字符 */
+  /* 浅底的墨点本来很淡（warm-gray/450），散点用 brand/blue-6（#1554A8）压住，
+     在纸上 6.6:1，够醒目又不至于变成装饰花点 */
+  --drift-accent: var(--accent);
+  --drift-accent-ratio: .0114;
+  /* 浅底上同样的灰点更扎眼，压得比深色再低一档 */
+  --drift-narrow-opacity: .3;
+
+  --state-error: #C03030;         /* color.error */
+  /* 浅色边框取 color.error 而不是 color.errorBorder：
+     errorBorder #DF7878 在 #FFFFFF 上只有 2.96:1，1px 边够不上 3:1（WCAG 1.4.11），
+     实测也偏粉、像没报错；color.error 是 5.67:1，同为系统色，只是深一档 */
+  --state-error-border: #C03030;
+  --state-error-bg: #FDEFEF;      /* color.errorSurface */
+  --state-warn: #865B2B;          /* color.statusWarningForeground */
+  --state-warn-bg: #FAF5EC;       /* color.statusWarningSurface */
+  --state-warn-subtle: #D2AB7B;   /* color.statusWarningBorder */
+
+  /* 中性告知：浅色同样走暖灰。warm-gray-150 压在白色卡片上只差一点点，
+     等于没有填充，所以底取 200 档，描边跟着 350 档 */
+  --state-neutral: #3A4556;       /* text/Default = slate-700 */
+  --state-neutral-bg: #F3F3F0;    /* warm-gray-200 */
+  --state-neutral-line: #DCDCD9;  /* warm-gray-350 */
+
+  /* 信笺与信封：warm-gray/050 → 350 的明度阶梯，纸最亮、信封内里最沉 */
+  --paper-bg: #FEFEFB;            /* warm-gray/050 */
+  --paper-line: #EEEEEB;          /* warm-gray/250 */
+  --paper-rule: #F3F3F0;          /* warm-gray/200 */
+  --env-back: #EAEAE7;            /* 信封内里：warm-gray/250 与 300 之间 */
+  --env-flap: #EAEAE7;            /* 折翼：与内里同色，只靠发丝线分区 */
+  --env-front: #F2F2EF;           /* 前片：袋面朝上，比内里亮一档 */
+  --env-edge: #D7D7D4;            /* 发丝描边：warm-gray/350 */
+  --env-grain: #1A2332;           /* 折边噪点：墨色 */
+}
+
+/* ---------------------------------------------------------
+   与主题无关的刻度
+   --------------------------------------------------------- */
+:root {
+  /* 圆角 */
+  --r-sm: 4px;
+  --r-md: 6px;
+  --r-lg: 8px;
+  --r-xl: 12px;
+  --r-2xl: 16px;
+  --r-full: 9999px;
+
+  /* 间距 */
+  --s-4: 4px;   --s-6: 6px;   --s-8: 8px;   --s-12: 12px;
+  --s-16: 16px; --s-20: 20px; --s-24: 24px; --s-32: 32px;
+  --s-40: 40px; --s-56: 56px; --s-80: 80px;
+
+  /* 动效 */
+  --d-fast: 120ms;
+  --d-base: 150ms;
+  --d-mid: 220ms;
+  --d-slow: 350ms;
+
+  /* 字体 */
+  --font-sans: "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", "SimSun", serif;
+  --font-mono: "JetBrains Mono", "SF Mono", "Consolas", "Liberation Mono", monospace;
+  --font-display: "Cormorant Garamond", "Georgia", "Times New Roman", serif;
+  /* 像素字体：机构名专用。见文件顶部 @font-face
+     - 兜底从像素字体换成同为黑体（无衬线、笔画等粗）的系统字，缺字时至少
+       字形骨架一致，不会突然跳成宋体
+     - 不写 monospace：像素字体是 proportional 版，字宽按格宽收窄，
+       标成等宽会让浏览器用错误的合成宽度去排版 */
+  --font-pixel: "Fusion Pixel", "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", sans-serif;
+
+  /* 版心
+     - --content：成功态（信笺）等常规内容区的宽度
+     - --content-entry：入口态那个带描边和角标的「版」的宽度。窄屏与 --content
+       同宽；宽屏在断点里再 +160px（见文末断点区），让描边框和角标之间有呼吸，
+       框本身成为一层次而不是贴着内容 */
+  --content: 560px;
+  --content-entry: var(--content);
+  --voucher: 440px;
+}
+
+/* ---------------------------------------------------------
+   Base
+   --------------------------------------------------------- */
+*, *::before, *::after { box-sizing: border-box; }
+
+[hidden] { display: none !important; }
+
+html, body { margin: 0; padding: 0; }
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--fg-default);
+  background: var(--bg-canvas);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+  transition: background-color var(--d-mid) ease, color var(--d-mid) ease;
+}
+
+button { font: inherit; color: inherit; }
+a { color: inherit; text-decoration: none; }
+::selection { background: var(--sel-bg); }
+
+.sr {
+  position: absolute; width: 1px; height: 1px; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+}
+
+[data-mono] {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent-mid);
+  outline-offset: 2px;
+}
+
+/* ---------------------------------------------------------
+   舞台
+   --------------------------------------------------------- */
+.stage {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--bg-canvas);
+  transition: background-color var(--d-mid) ease;
+}
+
+/* ---------------------------------------------------------
+   氛围层：Canvas 点阵呼吸与局部辉光（Dotted Glow Background）
+   --------------------------------------------------------- */
+.atmos { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+
+/* Drift 字符场挂载点
+   - 固定铺满视口、脱离文档流：动效永远是「垫在内容下面的一层」，
+     不会因为内容区高度变化而在下方撑出一块独立区域
+   - z-index 0，低于 topbar(3) / main(2)，高于 .stage 自身底色 */
+.drift-field {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.atmos__dotted-glow {
+  position: absolute; inset: 0;
+  display: block; width: 100%; height: 100%;
+  opacity: 1;
+  transition: opacity var(--d-mid) ease;
+  -webkit-mask-image: radial-gradient(90% 82% at 50% 42%, #000 0%, rgba(0,0,0,.82) 58%, transparent 100%);
+  mask-image: radial-gradient(90% 82% at 50% 42%, #000 0%, rgba(0,0,0,.82) 58%, transparent 100%);
+}
+
+/* ---------------------------------------------------------
+   顶栏
+   --------------------------------------------------------- */
+.topbar {
+  position: relative; z-index: 3;
+  display: flex; align-items: center; justify-content: space-between;
+  gap: var(--s-16);
+  height: 64px;
+  padding: 0 var(--s-32);
+  padding-top: env(safe-area-inset-top, 0);
+}
+
+.brand { display: inline-flex; align-items: center; }
+/* 内联 SVG + 主题 token：无外部请求、无 CORS 依赖，双击本地文件也能正常显示
+   尺寸固定，不随断点缩放：同一套视觉在 320 与 1440 下都是这个大小 */
+.brand__logo {
+  display: block;
+  /* 等比缩放：只给高度，宽度交给 aspect-ratio 用 viewBox 的真实比例（431 / 120）
+     - 32px 高 → 宽 431/120×32 ≈ 114.93px。不手写 115：横向多出的零点几像素会让
+       内联 SVG 在缩放时把细笔画糊成半像素灰边，等比缩放保持每个笔画的厚度比例
+     - 只写 height 不写 width 也可以（viewBox 自带内禀比例），但显式写 aspect-ratio
+       更稳：某些旧版 Safari 对内联 SVG 的 auto 宽度推导会退回 300×150
+     - 双色：--logo-mark（图形标 + 副标）与 --logo-ink（主字标）随主题切换，
+       浅底是蓝 + 近黑，暗底两者都是纯白（对应官方两版横版 logo） */
+  height: 32px;
+  width: auto;
+  aspect-ratio: 431 / 120;
+  flex: 0 0 auto;
+}
+
+.topbar__right { display: flex; align-items: center; gap: var(--s-16); }
+.topbar__div { width: 1px; height: 12px; background: var(--line-strong); opacity: .7; }
+
+.linkbtn {
+  border: 0; background: none; padding: 0; cursor: pointer;
+  font-size: 13px; color: var(--fg-mute);
+  transition: color var(--d-fast);
+}
+.linkbtn:hover { color: var(--fg-strong); }
+.linkbtn--sm { font-size: 13px; }
+
+/* 主题切换 */
+.themebtn {
+  width: 30px; height: 30px;
+  display: grid; place-items: center;
+  border: 1px solid var(--line-base);
+  border-radius: var(--r-full);
+  background: transparent;
+  color: var(--fg-mute);
+  cursor: pointer;
+  transition: color var(--d-fast), border-color var(--d-fast), background var(--d-fast);
+}
+.themebtn:hover { color: var(--fg-strong); border-color: var(--line-strong); background: var(--bg-fill); }
+.themebtn svg { display: block; }
+.themebtn .i-sun { display: none; }
+.themebtn .i-moon { display: block; }
+[data-theme="dark"] .themebtn .i-sun { display: block; }
+[data-theme="dark"] .themebtn .i-moon { display: none; }
+[data-theme="dark"] .themebtn { color: var(--fg-strong); border-color: var(--line-strong); }
+
+/* 活动说明浮层 */
+.pop-wrap { position: relative; }
+.pop {
+  position: absolute; top: calc(100% + 10px); right: -8px;
+  width: 244px; padding: var(--s-16);
+  background: var(--bg-surface);
+  border: 1px solid var(--line-base);
+  border-radius: var(--r-xl);
+  box-shadow: var(--shadow-pop);
+  animation: popIn var(--d-mid) cubic-bezier(.2,.8,.3,1);
+  z-index: 20;
+}
+.pop__title { margin: 0 0 var(--s-12); font-size: 13px; font-weight: 600; color: var(--fg-strong); }
+.pop__list { margin: 0; display: grid; gap: var(--s-8); }
+.pop__list > div { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s-12); }
+.pop__list dt { font-size: 13px; color: var(--fg-mute); }
+.pop__list dd {
+  margin: 0; font-family: var(--font-mono); font-size: 13px;
+  color: var(--fg-strong); font-variant-numeric: tabular-nums;
+}
+.pop__note {
+  margin: var(--s-12) 0 0; padding-top: var(--s-12);
+  border-top: 1px solid var(--line-hair);
+  font-size: 13px; line-height: 1.65; color: var(--fg-mute);
+}
+
+/* ---------------------------------------------------------
+   主体
+   --------------------------------------------------------- */
+/* 主体盒子 = 背景净空区
+   - drift 的 clear 区 = 当前 .pane 的矩形向外扩 32px（引擎 padding 默认 32）
+   - 所以 .main 取 max-width: --content-entry + 64、四边 padding 32：
+     盒子边界正好落在净空区边界上。这里跟 --content-entry 而不是 --content 走，
+     因为宽屏下入口态那一版比常规版心宽 160px，净空区要跟着一起放宽
+     （净空区量的是 .pane 的实际矩形，宽度一变它自己会同步，见
+     drift-background.src.js 的 readClearRects）
+   - margin: auto + flex: 0 0 auto：盒子高度跟随内容（= pane 高 + 64），
+     并始终在顶栏与页脚之间垂直居中，切换状态时内容位置不跳动 */
+.main {
+  position: relative; z-index: 2;
+  /* 不许收缩：内容比可视区高时宁可让页面滚动，也不能把面板内容挤到页脚下面
+     （原来 flex-shrink:1 会把盒子压到剩余高度，多出来的内容直接盖住页脚） */
+  flex: 0 0 auto;
+  min-height: 0;
+  width: 100%;
+  max-width: calc(var(--content-entry) + 64px);
+  margin: auto;
+  display: flex; align-items: center; justify-content: center;
+  padding: var(--s-32);
+}
+
+.pane {
+  width: 100%;
+  max-width: var(--content);
+  flex: 0 0 auto;              /* 不被压缩：内容多高就多高，交给页面滚动 */
+  display: flex; flex-direction: column; align-items: center;
+  text-align: center;
+  padding: var(--s-24) 0 var(--s-32);
+}
+
+/* ---------------------------------------------------------
+   左右装饰配图（晶体点阵 / 原子轨道）
+   ---------------------------------------------------------
+   效果：图的一半落在框内、叠在那一版之上（像压在纸面上的水印），
+   框外那一半直接不存在 —— 不是被模糊掉，是不画。
+   定位：让图的水平中心正好落在 pane 的描边上，于是永远是"一半一半"。
+   - 不写 left: -160px 这种死值：图多大、视口多宽都会立刻失准。这里用
+     left/right = 32px（= .main 的 padding，也就是 pane 到 .main 盒边的那段）
+     再 translate 半个自身宽度 —— 中心对齐描边，尺寸变了仍然是一半一半
+   - 垂直 top: 50%：.main 的高度 = pane 高 + 上下各 32，所以 50% 就是 pane 的
+     垂直中线；入口态和领取结果态都不用重算，也不用管哪个状态更高
+   - 宽度：基准 clamp(200px, 22vw, 320px)。框内每侧留白 = (内宽 726 - 最宽内容
+     364) / 2 ≈ 199px，框内那半张必须装得下还要留出呼吸位；320 时内半 160，
+     1920 上实测离最宽内容 19px（340 只剩 9，太贴）。左图按基准 ×0.8 单独收窄
+     （见 .main__deco--left），内半 128，余量更宽松
+   - 层级 z-index: 1：pane 是 position:relative + z-index:auto（第 8 层），
+     这里给 1 就走第 9 层，稳定压在 pane 之上 —— 包括它的描边和四角角标。
+     靠 DOM 顺序不行：图排在 .pane 前面，只会被画在下面
+   - 框外的一半必须裁掉，不能靠 blur 遮：pane 没有底色、只有 6px backdrop-filter，
+     画在下面会被磨成一团脏灰；画在上面则会露出框外。两者都不对，直接裁干净
+   - pointer-events: none 现在更关键：图压在输入框和按钮上方，不能拦点击
+   - 暗色底上 10% 会偏弱，单独给暗色提到 14%（见下一条）
+   - 窄屏一律不出现：默认 display: none，只在 1024 断点里打开，
+     关掉后盒子不占位、不产生任何空隙 */
+.main__deco {
+  display: none;
+  position: absolute;
+  top: 50%;
+  width: clamp(200px, 22vw, 320px);
+  height: auto;
+  opacity: .1;
+  z-index: 1;
+  pointer-events: none;        /* 图压在内容上方，绝不能拦点击/框选 */
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.main__deco--left  {
+  left: var(--s-32);
+  /* 左图比右图收一档：基准尺寸 ×0.8（22vw → 17.6vw、320 → 256） */
+  width: clamp(160px, 17.6vw, 256px);
+  /* 上浮 24px：中心的落点从 pane 中线抬到中线以上，不再左右等高 */
+  transform: translate(-50%, calc(-50% - 24px));
+  /* .1 − .04：左侧点阵颗粒更密，同透明度下比原子轨道抢眼，单独压一档 */
+  opacity: .06;
+}
+.main__deco--right {
+  right: var(--s-32);
+  /* 下沉 64px（24 + 40），与左图的 −24 拉开 88px 的高低差 */
+  transform: translate(50%, calc(-50% + 64px));
+}
+
+/* 保留框内那半张、裁掉框外那半张
+   - 图的水平中心 = pane 的 border-box 左/右边界，所以裁在 50% 就是裁在描边上。
+     再多让 1px（+1px）把描边那一条完整让出来：描边是这一版最吃重的细节，
+     10% 的灰点盖上去会让它在图的高度范围内颜色发虚，出现一段"忽深忽浅"的竖线
+   - left 留右半（框内）：inset 的第四个值是左边，从 50%+1px 切开
+   - right 留左半（框内）：inset 的第二个值是右边，从 50%+1px 切开 */
+.main__deco--left  { clip-path: inset(0 0 0 calc(50% + 1px)); }
+.main__deco--right { clip-path: inset(0 calc(50% + 1px) 0 0); }
+
+/* 暗色底把灰阶吃掉一半，同透明度下几乎看不见，基础档从 .10 提到 .14。
+   左图在各自基准上再低 4 个点（浅 .10→.06、暗 .14→.10），所以这里也要
+   单独再写一条：属性选择器 + 类 = 0-2-0，能稳稳压过上面那两条单类规则 */
+[data-theme="dark"] .main__deco { opacity: .14; }
+[data-theme="dark"] .main__deco--left { opacity: .10; }
+
+/* 入口态与领取结果态：共用一块带描边、四角角标、背后带背景模糊的「版」
+   - 宽度走 --content-entry：窄屏与版心同宽，宽屏 +160px（断点区里给值）。
+     加宽只动版心，不动里面的内容 —— 标题、数字、表单各自的宽度不变，
+     多出来的 160px 变成描边框与内容之间的留白，框才像一层次而不是贴着内容
+   - backdrop-filter 6px：.pane 没有背景色，是一层透明布局盒，模糊的是它背后
+     的东西（页面底色 + drift 点阵），盒里的文字仍然是原始清晰字。6px 已经把
+     颗粒磨成雾，但还没到"磨砂玻璃卡片"的程度（那需要再叠一层半透明底色）。
+     注意它会整块矩形重算，背后的 drift 是持续动画，低端机有成本
+   - 描边 1px --pane-edge + 直角：有描边之后，模糊矩形与未模糊区域之间那条
+     生硬的分界正好被这条线"解释"掉，所以这里反而需要实线，不能留虚边
+   - 四角角标：在描边外 8px 处用同色画四个 2px 粗的直角臂（见 ::before），
+     像是把这一版"框"住；臂长 16px，短了像残缺、长了像第二个边框 */
+.pane--entry,
+.pane--success {
+  position: relative;
+  max-width: var(--content-entry);
+  border: 1px solid var(--pane-edge);
+  border-radius: 0;                 /* 直角：角标与描边要构成一个硬朗的矩形 */
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+/* 左右内边距单独写一条、且命中里带上 .pane
+   - 必须这样：.pane 的上下留白在各断点里都是用 padding 简写重写的
+     （.pane { padding: var(--s-24) 0 var(--s-32) } 等），简写会把左右一并置 0；
+     .pane--entry 与 .pane 同为单类选择器的 0-1-0，谁在文件后面谁生效，
+     所以直接写在上面那块里会被后面所有断点覆盖成 0（实测 375 下 gapLeft 只有 1px 边框）
+   - 提权到 .pane.pane--entry（0-2-0）就与顺序无关，宽窄屏都稳
+   - 为什么需要这 16：窄屏上 earthrise 和表单原本是满版宽的，加了描边就会顶到线上，
+     像内容溢出到边框外面；宽屏内容本来就比框窄很多，这 16 不改变任何东西 */
+.pane.pane--entry,
+.pane.pane--success {
+  padding-left: var(--s-16);
+  padding-right: var(--s-16);
+}
+
+/* 四角角标
+   - 用一个 ::before 铺满"描边外扩 8px"的那圈，再用 8 层背景拼出四个 L：
+     每角两条 2px 粗的臂（1 竖 1 横），其余全部透明
+   - 用背景而不是四个元素：不增加 DOM，也不受只有 ::before/::after 两个伪元素
+     的限制；每层都是纯色 linear-gradient + background-size 定尺寸、
+     background-position 定角，缩放到任何宽度都还是严丝合缝的 2px
+   - pointer-events: none：这圈比 pane 大，别让它挡住点击 */
+.pane--entry::before,
+.pane--success::before {
+  content: "";
+  position: absolute;
+  inset: -8px;
+  pointer-events: none;
+  --arm: 16px;                      /* 臂长 */
+  --thick: 2px;                     /* 臂粗 */
+  background-image:
+    linear-gradient(var(--pane-edge), var(--pane-edge)),   /* 左上·竖 */
+    linear-gradient(var(--pane-edge), var(--pane-edge)),   /* 左上·横 */
+    linear-gradient(var(--pane-edge), var(--pane-edge)),   /* 右上·竖 */
+    linear-gradient(var(--pane-edge), var(--pane-edge)),   /* 右上·横 */
+    linear-gradient(var(--pane-edge), var(--pane-edge)),   /* 左下·竖 */
+    linear-gradient(var(--pane-edge), var(--pane-edge)),   /* 左下·横 */
+    linear-gradient(var(--pane-edge), var(--pane-edge)),   /* 右下·竖 */
+    linear-gradient(var(--pane-edge), var(--pane-edge));   /* 右下·横 */
+  background-size:
+    var(--thick) var(--arm), var(--arm) var(--thick),
+    var(--thick) var(--arm), var(--arm) var(--thick),
+    var(--thick) var(--arm), var(--arm) var(--thick),
+    var(--thick) var(--arm), var(--arm) var(--thick);
+  background-position:
+    left top, left top,
+    right top, right top,
+    left bottom, left bottom,
+    right bottom, right bottom;
+  background-repeat: no-repeat;
+}
+
+/* Earthrise：与操作区同宽，保留原场景 2:1 比例；脚本失败时不留空位 */
+.earthrise {
+  --earth-ink: var(--fg-mute);       /* text/Mute：月面、陆地与星空 */
+  --earth-blue: var(--accent);       /* light brand/blue-6 */
+  display: none;
+  width: 100%;
+  max-width: 360px;
+  margin: 0 0 var(--s-24);
+  color: var(--earth-ink);
+}
+[data-theme="dark"] .earthrise {
+  --earth-blue: var(--accent-hover); /* dark brand/blue-7：略浅、更易辨认 */
+}
+.earthrise.is-ready { display: block; }
+.earthrise__canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  pointer-events: none;
+}
+
+/* ---------------------------------------------------------
+   礼遇信息（静态文本 · 居中）
+   --------------------------------------------------------- */
+.offer {
+  width: 100%;
+  margin-top: var(--s-40);
+  display: flex; flex-direction: column; align-items: center;
+}
+/* 机构名名牌：20px 非衬线正文 + 哑光暖灰纸面。
+   四角以描边同色的实心小方块作为定位标记，保留轻量科技感。 */
+.offer__org {
+  position: relative;
+  width: 100%;
+  max-width: 360px;
+  margin: 0;
+  padding: var(--s-12) var(--s-24);
+  border: 1px solid var(--line-strong);
+  background: var(--bg-fill);
+  font-family: var(--font-sans);
+  font-size: 20px; font-weight: 500;
+  line-height: 1.5;
+  letter-spacing: .08em;
+  text-align: center;
+  overflow-wrap: anywhere;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  color: var(--ink-blue);
+}
+.offer__org::before {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--line-strong), var(--line-strong)) left top / 5px 5px no-repeat,
+    linear-gradient(var(--line-strong), var(--line-strong)) right top / 5px 5px no-repeat,
+    linear-gradient(var(--line-strong), var(--line-strong)) left bottom / 5px 5px no-repeat,
+    linear-gradient(var(--line-strong), var(--line-strong)) right bottom / 5px 5px no-repeat;
+}
+.offer__seat {
+  margin: var(--s-4) 0 0;
+  font-size: 13px; color: var(--fg-mute);
+  letter-spacing: .1em;
+}
+.offer__points {
+  margin: var(--s-24) 0 0;
+  display: inline-flex; align-items: baseline; gap: var(--s-6);
+}
+.offer__num {
+  font-family: var(--font-mono);
+  font-size: clamp(32px, 2vw + 20px, 48px);
+  line-height: 1; letter-spacing: -.02em;
+  color: var(--fg-strong);
+}
+.offer__unit { font-size: 15px; color: var(--fg-mute); }
+.offer__equiv {
+  margin: var(--s-8) 0 0;
+  font-family: var(--font-mono);
+  font-size: 13px; letter-spacing: .02em;
+  color: var(--fg-mute);   /* text/Mute 次要：text/Faint 语义是占位，不用于说明文字 */
+}
+
+.headline {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: clamp(28px, 1.5vw + 18px, 44px);
+  line-height: 1.55;
+  letter-spacing: .015em;
+  color: var(--fg-strong);
+  text-wrap: balance;
+}
+/* 中文标题不按字断行
+   - 默认 CJK 允许任意两字之间断开，配合 balance 会把词劈开（「新伙伴」→「新伙 / 伴」）；
+     keep-all 之后只在标点处断，带逗号的标题就断在逗号后
+   - 但 keep-all 同时意味着"整段是一个词"：文案若没有标点又比一行宽（例如窄屏下的
+     「从一个灵感开始共创」在 320 上 252px > 内宽 230），它会直接溢出。
+     overflow-wrap: anywhere 只在"怎么都排不下"时才允许字间断开，正好补这个口子，
+     有标点时仍然优先断在标点后 */
+#paneEntry .headline { word-break: keep-all; overflow-wrap: anywhere; }
+.headline--sm { font-size: clamp(24px, 1.2vw + 16px, 34px); line-height: 1.5; }
+
+.fieldlabel {
+  display: block;
+  margin-bottom: var(--s-6);
+  font-size: 13px; color: var(--fg-mute);
+}
+
+/* 输入：对齐 sage-demo-template/packages/ui/src/primitives/input
+   - 高度按需求取大号 44（系统 controlHeight 四档为 24/32/36/40，
+     44 是刻意超出系统刻度的一档，用于更大的触控热区；其余规格仍沿用系统）
+   - 边框三段：color.border → 悬停 color.borderStrong → 聚焦 color.input，聚焦不加外发光
+   - 圆角 radius.md 6、内边距 12、占位色 color.mutedForeground */
+.input {
+  display: flex; align-items: center; gap: var(--s-8);
+  height: 44px;
+  padding: 0 var(--s-12);
+  background: var(--field-bg);
+  border: 1px solid var(--field-border);
+  border-radius: var(--r-md);
+  transition: border-color var(--d-fast) ease, background var(--d-fast) ease;
+}
+.input:hover { border-color: var(--field-border-hover); }
+.input:focus-within {
+  background: var(--field-bg);
+  border-color: var(--field-border-focus);
+  box-shadow: none;
+}
+/* 报错态：边框取状态色 token（暗色用 color.errorBorder，3.41:1；浅色改用 color.error，
+   因为 errorBorder 在白底上只有 2.96:1，1px 边达不到 3:1，见上方 token 注释）
+   - 悬停、聚焦都保持状态色、不加外发光（errorActiveShadow: none）
+   - 三个选择器一起写：不依赖书写顺序，避免以后调整顺序时聚焦色把红边盖掉 */
+.input.is-err,
+.input.is-err:hover,
+.input.is-err:focus-within {
+  border-color: var(--state-error-border);
+  box-shadow: none;
+}
+
+/* 禁用态：邮箱验证请求进行中会临时禁用输入框。
+   原来禁用前后长得完全一样（同底色、同字色），点了没反应会让人以为坏了，
+   所以压一档对比度、光标改成禁止；不动边框色，避免和报错态抢注意力 */
+.input:has(input:disabled) {
+  opacity: .55;
+  cursor: not-allowed;
+}
+.input:has(input:disabled) input { cursor: not-allowed; }
+
+/* 裸版式下的独立输入框 */
+.input--solo {
+  height: 44px;
+  padding: 0 var(--s-12);
+  background: var(--field-bg);
+  border-color: var(--field-border);
+  border-radius: var(--r-md);
+}
+.input--solo:focus-within { background: var(--field-bg); }
+
+.input input {
+  flex: 1 1 auto; min-width: 0;
+  height: 100%;
+  border: 0; outline: none; background: transparent;
+  font-family: var(--font-sans);
+  font-size: 14px; color: var(--fg-strong);
+  letter-spacing: 0;
+}
+.input input::placeholder { color: var(--field-placeholder); }
+
+/* ---------------------------------------------------------
+   自动填充（Chrome / Edge / 国产双核浏览器的 :-webkit-autofill）
+   ---------------------------------------------------------
+   症状：手机号被自动填充后，输入区里出现一条灰蓝底（实测 #B5BDCB）、白字的方块，
+   它盖住了 +86 分隔线右侧整块、也不跟随外层的 6px 圆角，左右还各差 12px 内边距，
+   在白卡片上就是一块贴错位置的色板，字几乎看不见。
+
+   两条规矩，缺一不可：
+   1) 底色盖不住，只能遮。UA 的填充底色是内核画在背景层下面的一层，不是普通
+      background-color，作者写 background-color: X !important 也压不掉（Chrome 至今如此）。
+      唯一稳定的办法是在盒内画一层同色内阴影：inset 阴影画在背景之上、文字之下，
+      正好把那一层遮住。spread 取 100px 远大于 44px 的控件高度，避免高 DPI 下露边。
+   2) 字色只能用 -webkit-text-fill-color，不能用 color。UA 用 color 强制了 FieldText
+      （深色方案是白字），而 text-fill-color 是专门给填充状态用的、优先级更高。
+
+   另外几条：
+   - hover / focus / active 必须一起写：UA 在鼠标移入、聚焦时会临时退出填充态，
+     漏了就会有"一点就闪回来"的黄/蓝底
+   - transition 设成 600000s：不是真等，是把 UA 那次颜色切换拉到肉眼不可见，
+     聚焦瞬间不会闪一下
+   - 颜色全部走 token（--field-bg / --fg-strong），浅色、暗色、报错态都自动跟随；
+     报错态的输入框本身还是白/深底，填充底色被遮后仍是 .input 的底色，红边照常显示
+   --------------------------------------------------------- */
+.input input:-webkit-autofill,
+.input input:-webkit-autofill:hover,
+.input input:-webkit-autofill:focus,
+.input input:-webkit-autofill:active {
+  -webkit-text-fill-color: var(--fg-strong) !important;
+  caret-color: var(--fg-strong);
+  -webkit-box-shadow: 0 0 0 100px var(--field-bg) inset !important;
+  box-shadow: 0 0 0 100px var(--field-bg) inset !important;
+  transition: background-color 600000s 0s, color 600000s 0s !important;
+}
+
+.input__prefix {
+  flex: 0 0 auto; padding-right: var(--s-8);
+  font-size: 14px; color: var(--fg-mute);
+  border-right: 1px solid var(--line-base);
+}
+
+.input__paste, .input__send {
+  flex: 0 0 auto;
+  border: 0; background: transparent; cursor: pointer;
+  color: var(--fg-faint);
+  display: inline-flex; align-items: center; justify-content: center;
+  transition: color var(--d-fast);
+}
+.input__paste { width: 28px; height: 28px; border-radius: var(--r-sm); }
+.input__paste:hover { color: var(--fg-default); background: var(--bg-fill); }
+.input__send {
+  height: 24px; padding: 0 var(--s-6);
+  font-size: 13px; color: var(--accent); font-weight: 400;   /* color.link */
+  border-radius: var(--r-sm);
+}
+.input__send:hover { background: var(--bg-fill); color: var(--accent-mid); }  /* color.linkHover */
+.input__send:disabled { color: var(--btn-disabled-fg); cursor: not-allowed; background: transparent; }
+
+.hint { margin: var(--s-6) 0 0; font-size: 13px; line-height: 1.6; color: var(--fg-mute); }
+.hint--err { color: var(--state-error); }
+
+/* ---------------------------------------------------------
+   操作区（直接落在背景上，无卡片）
+   --------------------------------------------------------- */
+.act {
+  width: 100%;
+  max-width: 360px;
+  margin-top: var(--s-40);
+}
+/* 邀请码与免邀请码操作区至少保留 100px（44 输入 + 12 间隙 + 44 按钮），
+   异常态沿用同一基准；登录态按账号信息的实际内容自然增高 */
+.act__code {
+  display: flex; flex-direction: column; gap: var(--s-12);
+  min-height: 100px;
+}
+.act__direct {
+  display: flex; flex-direction: column; justify-content: center;
+  gap: var(--s-12);
+  min-height: 100px;
+}
+
+/* 当前账号与机构邮箱共用一张卡片，避免两个容器重复占用竖向空间 */
+.account {
+  width: 100%;
+  padding: var(--s-16);
+  text-align: left;
+  background: var(--bg-surface);
+  border: 1px solid var(--line-base);
+  border-radius: var(--r-lg);
+}
+.account__row {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: var(--s-12);
+}
+.account__identity { min-width: 0; }
+.account__name {
+  margin: 0;
+  font-size: 14px; font-weight: 600; line-height: 1.5;
+  color: var(--fg-strong);
+}
+.account__uid {
+  margin: var(--s-4) 0 0;
+  font-size: 13px; line-height: 1.5;
+  color: var(--fg-mute);
+}
+.account__change {
+  flex: 0 0 auto;
+  min-height: 28px;
+  color: var(--accent);
+  white-space: nowrap;
+}
+.account__change:hover { color: var(--accent-hover); }
+
+/* 机构邮箱嵌在账号卡片内，仅用细分隔线区分两个信息区 */
+.email-verify {
+  display: flex; flex-direction: column;
+  margin-top: var(--s-12);
+  padding-top: var(--s-12);
+  border-top: 1px solid var(--line-base);
+}
+.email-verify__title {
+  margin: 0;
+  font-size: 14px; font-weight: 600; line-height: 1.5;
+  color: var(--fg-strong);
+}
+/* 输入框与「上一步 / 下一步」同一行并排：输入框吃掉剩余宽度，
+   箭头组固定贴在右侧，两个箭头彼此相隔 4px */
+.email-verify__row {
+  display: flex; align-items: center; gap: var(--s-8);
+  margin-top: var(--s-12);
+}
+.email-verify__field { flex: 1 1 auto; min-width: 0; }
+.email-verify__nav { display: flex; align-items: center; gap: var(--s-4); flex: 0 0 auto; }
+.email-verify__arrow {
+  width: 28px; height: 28px;
+  display: inline-flex; align-items: center; justify-content: center;
+  padding: 0;
+  border: 0; border-radius: var(--r-md);
+  background: transparent;
+  color: var(--fg-mute);
+  cursor: pointer;
+  transition: color var(--d-fast), background var(--d-fast);
+}
+.email-verify__arrow:hover { color: var(--fg-strong); background: var(--bg-fill); }
+.email-verify__arrow:disabled { color: var(--btn-disabled-fg); cursor: not-allowed; background: transparent; }
+/* 异常提示（席位抢光 / 活动到期）：整句放进一个通栏条
+   - 需邀请码与免邀请码现在共用这一块：都不再先摆一道「输入码 → 验证」，
+     直接给结论
+   - 配色取中性三件套（surface/Fill 底 + line 描边 + text/Default 字）：
+     这两个状态是"结论"，没有可纠正的动作，琥珀色会被读成待处理的警告
+   - 宽度与上面的邀请码输入框、领取按钮对齐（都是 .act 的通栏宽）
+   - 圆角仍用 radius/full：单行时两端是胶囊头，窄屏换行后左右也不会有尖角
+   - 内边距与 Alert 同档（8 / 16），min-height 100 与「输入 + 按钮」的操作区等高，
+     切异常态时页面不跳动 */
+.act__halt {
+  display: flex; align-items: center; justify-content: center;
+  min-height: 100px;
+  padding: 0;
+}
+.act__halt p {
+  box-sizing: border-box;
+  width: 100%; max-width: 100%;
+  margin: 0;
+  padding: var(--s-8) var(--s-16);
+  border: 1px solid var(--state-neutral-line);
+  border-radius: var(--r-full);
+  background: var(--state-neutral-bg);
+  font-size: 14px; line-height: 1.5;
+  color: var(--state-neutral);
+  text-align: center;
+  text-wrap: pretty;
+}
+/* 结论下面还要接一个「返回」时，不再沿用 100px 那条「与输入区等高」的基准：
+   100 是为「提示单独占一屏」定的，提示条在里面居中，
+   下面再接按钮就会空出一大段。改成上下各 16px 的内边距后，
+   提示条到「返回」就是 16px，读起来是"一句话 + 一个动作"的一组。
+   用 padding 而不是压 min-height：文案换行时提示条会变高，
+   上下留白仍是 16px（居中算法会随高度重新分配，间距就跟着漂） */
+.act__halt--back {
+  min-height: 0;
+  padding: var(--s-16) 0;
+}
+/* 「返回」：异常结论下方的唯一动作，回到邀请码输入
+   - 放在 .act__halt 外面、紧贴它下面，靠上面那条 16px 的下内边距定距：
+     提示条底到按钮顶恒为 16px，文案换行也不变
+   - 做成文字按钮（text/Default 14px），不做成第二个主按钮：主按钮会被读成
+     "再试一次"，而这里只是回到上一步换一个邀请码
+   - 40px 高补足触控热区（文字只占 21px，上下各 9.5 是给手指的），
+     左右各 12 内边距让点击范围比文字本身宽一圈 */
+.act__back {
+  display: inline-flex; align-items: center; justify-content: center;
+  gap: var(--s-4);
+  min-height: 40px;
+  padding: 0 var(--s-12);
+  margin: 0;
+  border-radius: var(--r-md);
+  font-size: 14px;
+  color: var(--fg-default);
+  transition: color var(--d-fast) ease, background var(--d-fast) ease;
+}
+.act__back:hover { color: var(--accent); background: var(--bg-fill); }
+.act__back:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.act__back svg { display: block; }
+.act__note {
+  margin: var(--s-16) 0 0;
+  font-size: 13px; line-height: 1.7;
+  color: var(--fg-mute);   /* text/Mute 次要 */
+  text-align: center;
+  /* 说明行随状态换文案，最长的是「验证后使用手机号注册或登录，礼遇自动发放至账户」，
+     自然宽度 299。窄屏内边距提到 24 后内宽只剩 285，这行必然折行，于是有两个毛病：
+     ① 默认断行会把最后两个字孤零零挂在第二行（"…发放至 / 账户"），像溢出被截断
+     ② 汉字之间任意位置都能断，会把"登录"这类词劈开
+     先 keep-all 把断点收窄到标点，再交给 balance 分配 —— 稳定断在逗号后（14 / 9）。
+     同样补一条 overflow-wrap: anywhere：万一以后换成不带标点的长文案，
+     不至于整行溢出（见上面 .headline 的说明）。
+     宽屏一行放得下，这几条都不生效；其余几个短文案（最长 17 字）窄屏也是一行 */
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+/* 按钮：对齐 sage-demo-template/packages/ui/src/primitives/button
+   - 高度按需求取大号 44（系统 Button/Large 为 36，44 是刻意加大触控热区，
+     其余规格照旧：padding-inline 16、字号 14、圆角 6、字重 400）
+   - 圆角 radius.md 6、字重 regular、行高 tight（定高 flex 里 align-items 才是真居中）
+   - 悬停用 color.primaryHover，按下回落到 color.primary */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  gap: var(--s-4);
+  height: 44px; min-width: 44px;
+  padding: 0 var(--s-16);
+  border: 1px solid transparent;
+  border-radius: var(--r-md);
+  font-family: var(--font-sans);
+  font-size: 14px; font-weight: 400;
+  line-height: 1; letter-spacing: 0;
+  box-shadow: none;
+  cursor: pointer;
+  transition: background var(--d-fast) ease, color var(--d-fast) ease, border-color var(--d-fast) ease;
+}
+.btn:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.btn svg { width: 14px; height: 14px; }   /* icon/sm = 14 */
+.btn--block { width: 100%; }
+.btn--primary { background: var(--primary); color: var(--primary-fg); }
+.btn--primary:hover { background: var(--primary-hover); }
+.btn--primary:active { background: var(--primary); }
+.btn--primary:disabled { background: var(--btn-primary-disabled-bg); color: var(--btn-primary-disabled-fg); cursor: not-allowed; }
+.btn--primary:disabled svg { transform: none; }
+
+.btn.is-busy { opacity: .9; cursor: progress; }
+.btn.is-busy svg { display: none; }
+.btn.is-busy::after {
+  content: ""; width: 12px; height: 12px;
+  border: 1.5px solid currentColor;
+  border-top-color: transparent;
+  border-radius: var(--r-full);
+  opacity: .7;
+  animation: spin .7s linear infinite;
+}
+
+/* ---------------------------------------------------------
+   已领取
+   --------------------------------------------------------- */
+/* 印章：原来是 40px 圆 + 勾号，现在换成一块点阵的「Sage Inkstone」。
+   - 画法抄 earthrise：halftone 圆点按字面密度取样，颜色全部取自 token 里的
+     蓝色阶梯 --spark-1..3（暗色 = blue-250/350/450，浅色 = blue-450/550/650）：
+     稀疏的边缘一档浅、笔画芯一档浓，扫光再亮一档横穿过去 —— 三档蓝 + 一道高光，
+     而不是灰字上扫一条蓝
+   - 布局盒子是 340×52，但画布（= 位图画布，粒子只能画在它里面）比盒子
+     四周各外扩 20 / 14：绝对定位 + inset 负值，画布可以画到盒子外面去，
+     而不占文档流高度。粒子从字面往外飞 30px 也不会被裁在字边
+   - 外扩量是刻意的：横向 20px 在 390 窄屏上是「印章 318 + 40 = 358」，
+     越过 pane 内边距 4px，落在 .main 的 20px 内边距里，不产生横向滚动
+   - 上留白 20 比下留白 16 大：字面要离描边框远一点才不像贴着顶边，
+     下沿紧接的是标题，间距由标题自己的行盒补
+   - 不做鼠标交互：pointer-events: none，也没有悬停状态
+   - 实际绘制在 seal-ascii.js；脚本没跑起来时盒子是空的（但不占位以外的高度），
+     下面的标题和信笺照常 */
+.seal {
+  --seal-dot-1: var(--spark-1);      /* 稀疏边缘：最浅一档蓝 */
+  --seal-dot-2: var(--spark-2);      /* 中间过渡 */
+  --seal-dot-3: var(--spark-3);      /* 笔画芯：最浓一档 */
+  --seal-blue: var(--spark-1);       /* 扫光高光，比芯再亮一档 */
+  position: relative;
+  width: 100%;
+  max-width: 340px;
+  height: 46px;                      /* 只占这一条：画布靠绝对定位向外溢出 */
+  margin: 28px 0 14px;               /* 28+46+14 = 88，与原来 64+24 等高 */
+}
+.seal__mark {
+  position: absolute;
+  left: -20px;
+  top: -14px;
+  width: calc(100% + 40px);
+  height: calc(100% + 28px);
+  color: var(--seal-dot-3);   /* 脚本读它兜底取色 */
+  pointer-events: none;
+}
+
+/* 结构：信封内里（含左右折翼）→ 信笺 → 信封前片，三层叠出
+   「信笺从打开的信封里取出来」的关系。
+   - 画法：全部实色填充 + 1px 发丝描边，不用渐变、不用模糊投影
+   - 立体感只靠两件事：色阶差（warm-gray 050/250/350）与折边的噪点影子
+     （噪点在前片 SVG 里，靠四层等密度细点叠出疏密梯度）
+   - 信笺底部留白 = 被前片压住的折入量：留白必须深于折边最低点，
+     否则信笺下沿的两个角会从袋口露出来（改 --sheet-padb / --pocket-h 时注意）
+   - 信封上沿比信笺上沿低 --env-lift，信封底比信笺下沿低 --env-drop */
+.cert {
+  --sheet-w: 72%;
+  --sheet-padx: var(--s-24);
+  --sheet-padt: var(--s-24);
+  --sheet-padb: 60px;
+  --env-lift: 92px;
+  --env-drop: 88px;
+  --pocket-h: 121px;
+
+  position: relative;
+  width: 100%; max-width: var(--voucher);
+  margin-top: var(--s-32);
+  padding-bottom: var(--env-drop);
+  text-align: center;
+  isolation: isolate;
+  overflow: hidden;             /* 信笺抽出时多出来的那截裁在信封底边上，不跑到卡片外 */
+}
+.cert__env {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  top: var(--env-lift);
+  z-index: 1;
+  border: 1px solid var(--env-edge);
+  border-radius: var(--r-lg);
+  background: var(--env-back);
+  overflow: hidden;
+}
+/* 信封内的折翼画在 .cert__env 的 SVG 里：实色填充 + 1px 描边 */
+.cert__env svg { display: block; width: 100%; height: 100%; }
+
+.cert__sheet {
+  position: relative; z-index: 2;
+  top: 16px;                    /* 整页下沉一档：插得更深，露在信封外的部分少一些 */
+  width: var(--sheet-w);
+  margin: 0 auto;
+  padding: var(--sheet-padt) var(--sheet-padx) var(--sheet-padb);
+  background: var(--paper-bg);
+  border: 1px solid var(--paper-line);
+  border-radius: var(--r-sm);
+  text-align: center;
+}
+.cert__org {
+  margin: var(--s-16) 0 0;
+  font-size: 13px; line-height: 1.5;
+  color: var(--fg-mute); letter-spacing: .05em;
+}
+.cert__num {
+  margin: var(--s-8) 0 0;
+  display: flex; align-items: baseline; justify-content: center; gap: 6px;
+}
+.cert__num [data-mono] {
+  font-size: clamp(30px, 20px + 2.2vw, 40px);
+  font-weight: 500; line-height: 1.05;
+  color: var(--fg-strong); letter-spacing: -.02em;
+}
+.cert__unit { font-size: 13px; color: var(--fg-mute); }
+/* 副行拆成两段，段内不断行：窄屏只剩中间「·」处可以断，
+   否则 360 下会断成「…发放日起 180 / 天有效」，最后一段只剩两三个字 */
+.cert__sub { margin: var(--s-6) 0 0; font-size: 12px; line-height: 1.5; color: var(--fg-mute); }
+.cert__sub > span { white-space: nowrap; }
+.cert__meta {
+  margin: var(--s-16) 0 0; padding-top: 11px;
+  border-top: 1px solid var(--paper-rule);
+  display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-4) var(--s-16);
+  text-align: left;
+}
+.cert__meta > div { min-width: 0; }
+.cert__meta dt { font-size: 11px; line-height: 1.5; color: var(--fg-faint); letter-spacing: .04em; }
+.cert__meta dd {
+  margin: 2px 0 0;
+  font-size: 12px; line-height: 1.5;
+  color: var(--fg-default);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.cert__pocket {
+  position: absolute; z-index: 3;
+  left: 1px; right: 1px; bottom: 1px;
+  height: var(--pocket-h);
+  pointer-events: none;
+}
+.cert__pocket svg {
+  display: block; width: 100%; height: 100%;
+  overflow: visible;
+  color: var(--env-grain);      /* 噪点取色 */
+}
+
+/* 折痕噪点的浓淡：五层叠出密度梯度，近折线密、往外散开。
+   暗色底子本就深，噪点要更重才看得出折边 */
+.cert-crease--1 { opacity: .085; }
+.cert-crease--2 { opacity: .08; }
+.cert-crease--3 { opacity: .065; }
+.cert-crease--4 { opacity: .05; }
+.cert-crease--5 { opacity: .035; }
+
+[data-theme="light"] .cert-crease--1 { opacity: .05; }
+[data-theme="light"] .cert-crease--2 { opacity: .05; }
+[data-theme="light"] .cert-crease--3 { opacity: .045; }
+[data-theme="light"] .cert-crease--4 { opacity: .04; }
+[data-theme="light"] .cert-crease--5 { opacity: .03; }
+
+.pane--success .btn { margin-top: var(--s-32); min-width: 200px; }
+
+/* ---------------------------------------------------------
+   页脚
+   - 只剩协议链接一行（机构定向发放的说明已移除）
+   - position: sticky + bottom: 0：内容不足一屏时它就在文档底部；内容超出一屏
+     （手机窄屏、矮屏笔电都会）时它继续贴在视口底部，滚动条滚到底再回到自然位置。
+     相比 position: fixed 不需要给 .stage 预留等高的 padding，也不会在文末
+     空出一块；相比只在移动端加，桌面矮屏溢出（1440×900 差 23px）也能受益
+   - 底色改用「实底 + 上沿渐隐」：贴底时正文会从页脚底下滚过去，
+     纯渐变（暗 .8 / 亮 .4）压不住文字，链接会和身后的内容叠在一起看不清；
+     现在页脚自身铺 --bg-canvas 实色，渐隐交给 ::before 在页脚上沿完成，
+     观感仍是"点阵淡出"而不是一条硬边
+   --------------------------------------------------------- */
+.foot {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  flex: 0 0 auto;
+  padding: var(--s-16) var(--s-32) calc(var(--s-20) + env(safe-area-inset-bottom, 0));
+  text-align: center;
+  background: var(--bg-canvas);
+}
+/* 上沿渐隐带：高度只取 40，够盖住一行的过渡，又不至于把内容吃掉太多 */
+.foot::before {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; bottom: 100%;
+  height: 40px;
+  background: linear-gradient(to top, var(--bg-canvas), transparent);
+  pointer-events: none;
+}
+.foot__links { margin: 0; display: inline-flex; gap: var(--s-12); }
+
+/* ---------------------------------------------------------
+   顶栏：只有垂直透明度渐变的底，不做背景模糊
+   - 贴边一侧（顶栏顶）alpha 最深并保持到 --bar-hold，之后才渐隐到 0，
+     和页面底色同色，所以只看到点阵慢慢浮出来，不会出现一条硬边
+   - 100% 处仍是 alpha 0：底部的透明衔接与原来完全一致
+   - 不叠 backdrop-filter：渐变本身就是唯一的一层遮盖，
+     再加上模糊会把贴边处彻底糊死，反而出现"一块板"的观感
+   --------------------------------------------------------- */
+.topbar {
+  background: linear-gradient(
+    to bottom,
+    var(--bar-solid) 0%,
+    var(--bar-solid) var(--bar-hold),
+    var(--bar-clear) 100%
+  );
+}
+
+/* ---------------------------------------------------------
+   入场编排
+   --------------------------------------------------------- */
+.pane > * { opacity: 0; transform: translateY(8px); }
+.stage.is-ready .pane > * { animation: reveal 420ms cubic-bezier(.2,.7,.3,1) forwards; }
+.stage.is-ready .pane > *:nth-child(1) { animation-delay: 40ms; }
+.stage.is-ready .pane > *:nth-child(2) { animation-delay: 90ms; }
+.stage.is-ready .pane > *:nth-child(3) { animation-delay: 150ms; }
+.stage.is-ready .pane > *:nth-child(4) { animation-delay: 210ms; }
+.stage.is-ready .pane > *:nth-child(5) { animation-delay: 290ms; }
+/* 信笺「抽出」：整页先退到信封前片之后（靠 .cert 的 overflow 裁掉多出来的下摆），
+   信封落定后再向上抽出来，末尾 2px 过冲收住 */
+.stage.is-ready .pane > * .cert__sheet {
+  animation: sheetDraw 860ms cubic-bezier(.2, .74, .22, 1) 380ms both;
+}
+
+/* ---------------------------------------------------------
+   登录浮层
+   --------------------------------------------------------- */
+.modal-root {
+  position: fixed; inset: 0; z-index: 100;
+  display: flex; align-items: center; justify-content: center;
+  padding: var(--s-24);
+}
+.modal-mask {
+  position: absolute; inset: 0;
+  background: var(--mask);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+  animation: fadeIn var(--d-base) ease-out;
+}
+.modal {
+  position: relative;
+  width: 100%; max-width: 420px;
+  max-height: calc(100dvh - 48px);
+  overflow-y: auto;
+  padding: var(--s-24);
+  background: var(--bg-surface);
+  border: 1px solid var(--modal-border);
+  border-radius: var(--r-xl);
+  box-shadow: var(--shadow-modal);
+  animation: modalIn var(--d-mid) cubic-bezier(.2,.8,.3,1);
+}
+
+.modal__close {
+  position: absolute; top: 12px; right: 12px;
+  width: 32px; height: 32px;
+  display: grid; place-items: center;
+  border: 0; background: transparent; border-radius: var(--r-md);
+  color: var(--fg-faint); cursor: pointer;
+  transition: color var(--d-fast), background var(--d-fast);
+}
+.modal__close:hover { color: var(--fg-default); background: var(--bg-fill); }
+
+.modal__head { padding-right: var(--s-24); }
+/* 浮层标题按产品组件走无衬线 16/600，衬线只留给落地页主标题 */
+.modal__title {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 16px; font-weight: 600; line-height: 1.5;
+  color: var(--fg-strong); letter-spacing: 0;
+}
+.modal__sub { margin: var(--s-6) 0 0; font-size: 14px; line-height: 1.7; color: var(--fg-mute); }
+
+/* 登录方式只有手机号 + 验证码一种，不再有分段切换和其他登录入口 */
+.modal__form { margin-top: var(--s-20); }
+
+.field { margin-bottom: var(--s-16); }
+
+.check {
+  display: flex; align-items: flex-start; gap: var(--s-8);
+  margin: var(--s-4) 0 var(--s-16);
+  cursor: pointer; text-align: left;
+}
+.check input { position: absolute; opacity: 0; width: 0; height: 0; }
+.check__box {
+  flex: 0 0 auto; margin-top: 1px;
+  width: 16px; height: 16px;
+  display: grid; place-items: center;
+  border: 1px solid var(--field-border-hover);
+  border-radius: var(--r-sm);
+  color: transparent;
+  background: var(--field-bg);
+  transition: background var(--d-fast), border-color var(--d-fast), color var(--d-fast);
+}
+.check input:checked + .check__box {
+  background: var(--primary); border-color: var(--primary); color: var(--primary-fg);
+}
+.check input:focus-visible + .check__box {
+  outline: 2px solid var(--ring); outline-offset: 2px;
+}
+.check__t { font-size: 13px; line-height: 1.7; color: var(--fg-mute); }
+.check__t .linkbtn { color: var(--fg-default); text-decoration: underline; text-underline-offset: 2px; text-decoration-color: var(--line-strong); }
+
+.modal__foot { margin: var(--s-12) 0 0; font-size: 13px; line-height: 1.7; color: var(--fg-faint); text-align: center; }
+
+/* 选择卡片承载的选项文案略长，浮层放宽一档；窄屏仍由 .modal-root 的 24px 内边距兜住 */
+.modal--wide { max-width: 460px; }
+
+/* 选择卡片（Component 16）：整张卡片都是点选热区，
+   选中结果由内部单选框表达，外层卡片同步 is-on 状态 */
+.choice {
+  display: flex; flex-direction: column; gap: var(--s-12);
+  margin-top: var(--s-20);
+}
+.choice__card {
+  position: relative;
+  display: flex; align-items: flex-start; gap: var(--s-12);
+  padding: var(--s-16);
+  background: var(--bg-surface);
+  border: 1px solid var(--line-base);
+  border-radius: var(--r-lg);
+  cursor: pointer;
+  transition: border-color var(--d-fast) ease, background var(--d-fast) ease;
+}
+.choice__card:hover { border-color: var(--line-strong); background: var(--bg-fill); }
+.choice__card.is-on { border-color: var(--primary); background: var(--bg-fill); }
+.choice__card input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+
+/* 单选框：16px 圆圈，选中只填充圆心，不整块翻色 */
+.choice__mark {
+  flex: 0 0 auto; margin-top: 1px;
+  width: 16px; height: 16px;
+  display: grid; place-items: center;
+  border: 1px solid var(--field-border-hover);
+  border-radius: var(--r-full);
+  background: var(--field-bg);
+  transition: border-color var(--d-fast) ease;
+}
+.choice__mark::after {
+  content: "";
+  width: 8px; height: 8px;
+  border-radius: inherit;
+  background: var(--primary);
+  transform: scale(0);
+  transition: transform var(--d-fast) ease;
+}
+.choice__card input:checked + .choice__mark { border-color: var(--primary); }
+.choice__card input:checked + .choice__mark::after { transform: scale(1); }
+.choice__card input:focus-visible + .choice__mark { outline: 2px solid var(--ring); outline-offset: 2px; }
+
+.choice__body { display: block; min-width: 0; }
+.choice__title { display: block; font-size: 14px; line-height: 1.6; color: var(--fg-default); }
+.choice__desc { display: block; margin-top: var(--s-4); font-size: 13px; line-height: 1.7; color: var(--fg-mute); }
+
+.modal__actions {
+  display: flex; justify-content: flex-end; gap: var(--s-8);
+  margin-top: var(--s-24);
+}
+.modal__actions .btn { min-width: 72px; }
+
+/* 次级按钮：描边不填色，与主操作同一行时层级明确低于主按钮 */
+.btn--ghost {
+  background: var(--bg-surface);
+  border-color: var(--line-strong);
+  color: var(--fg-default);
+}
+.btn--ghost:hover { background: var(--bg-fill); color: var(--fg-strong); }
+.btn--ghost:disabled { background: var(--bg-surface); border-color: var(--line-base); color: var(--btn-disabled-fg); cursor: not-allowed; }
+
+/* ---------------------------------------------------------
+   Toast
+   --------------------------------------------------------- */
+.toasts {
+  position: fixed; left: 50%; z-index: 200;
+  /* 页面一屏刚好到底时，32px 会压住页脚协议链接，抬到页脚之上 */
+  bottom: calc(88px + env(safe-area-inset-bottom, 0));
+  transform: translateX(-50%);
+  display: flex; flex-direction: column; align-items: center; gap: var(--s-8);
+  pointer-events: none;
+}
+.toast {
+  display: inline-flex; align-items: center; gap: var(--s-8);
+  max-width: min(86vw, 360px);
+  padding: 10px var(--s-16);
+  background: var(--toast-bg);
+  color: var(--toast-fg);
+  font-size: 14px; line-height: 1.5;
+  border-radius: var(--r-md);
+  animation: toastIn var(--d-mid) cubic-bezier(.2,.8,.3,1);
+}
+.toast.is-out { animation: toastOut var(--d-base) ease-in forwards; }
+
+/* ---------------------------------------------------------
+   原型切换（右下角）
+   --------------------------------------------------------- */
+.switch {
+  position: fixed; right: var(--s-16); z-index: 90;
+  bottom: calc(var(--s-16) + env(safe-area-inset-bottom, 0));
+  display: flex; flex-direction: column; gap: var(--s-8);
+  padding: var(--s-8);
+  background: var(--bg-surface);
+  border: 1px solid var(--line-base);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-pop);
+  opacity: .82;   /* 静默但不至于让 13px 标签低于可读对比度 */
+  transition: opacity var(--d-base) ease;
+}
+.switch:hover,
+.switch:focus-within { opacity: 1; }
+
+.switch__seg {
+  display: flex; gap: 2px;
+  padding: 2px;
+  background: var(--bg-fill);
+  border-radius: var(--r-md);
+}
+.switch__seg .seg {
+  flex: 1 1 auto; white-space: nowrap;
+  height: 28px; padding: 0 var(--s-12);
+  border: 0; border-radius: var(--r-sm);
+  background: transparent;
+  font-size: 13px; color: var(--fg-mute);
+  cursor: pointer;
+  transition: background var(--d-fast), color var(--d-fast);
+}
+.switch__seg .seg:hover { color: var(--fg-default); }
+.switch__seg .seg.is-on {
+  background: var(--seg-active-bg);
+  color: var(--fg-strong);
+  font-weight: 600;
+}
+
+.switch__dots {
+  display: flex; align-items: center; gap: var(--s-12);
+  padding: 0 var(--s-4) 1px;
+}
+.switch__dots .dot {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 0;
+  border: 0; background: transparent;
+  font-size: 13px; color: var(--fg-mute);
+  cursor: pointer;
+  transition: color var(--d-fast);
+}
+.switch__dots .dot:hover { color: var(--fg-default); }
+.switch__dots .dot i {
+  width: 5px; height: 5px; border-radius: var(--r-full);
+  background: currentColor; opacity: .45;
+  transition: opacity var(--d-fast), transform var(--d-fast);
+}
+.switch__dots .dot.is-on { color: var(--accent); }
+.switch__dots .dot.is-on i { opacity: 1; transform: scale(1.2); }
+
+/* ---------------------------------------------------------
+   关键帧
+   --------------------------------------------------------- */
+@keyframes reveal { to { opacity: 1; transform: translateY(0); } }
+@keyframes sheetDraw {
+  0%   { transform: translateY(112%); }  /* 整页藏到袋口最低点以下（袋口两侧比尖角低，96% 会露一条纸边） */
+  72%  { transform: translateY(-1.2%); } /* 轻过冲，像纸抽到位的顿一下 */
+  100% { transform: translateY(0); }
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes modalIn {
+  from { opacity: 0; transform: translateY(8px) scale(.985); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes popIn {
+  from { opacity: 0; transform: translateY(-4px); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes toastIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes toastOut { to { opacity: 0; transform: translateY(4px); } }
+@keyframes sheetIn {
+  from { opacity: .6; transform: translateY(24px); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* ---------------------------------------------------------
+   断点：320 / 414 / 640 / 768 / 1024 / 1400（对齐认证体系）
+   --------------------------------------------------------- */
+@media (min-width: 414px) {
+  :root { --content: 560px; }
+}
+
+@media (min-width: 640px) {
+  .modal-root { align-items: center; }
+}
+
+@media (min-width: 1024px) {
+  .guides { display: block; }
+  .pane { padding: var(--s-24) 0 var(--s-32); }
+  /* 宽屏才有富余的横向空间放装饰图；再窄就只有内容和它自己的描边了 */
+  .main__deco { display: block; }
+  /* 宽屏下入口态那一版 +160px：描边框和四角角标需要一段留白才成立，
+     贴着内容画框会像输入框。--content 在同一断点仍是 560/600，
+     所以这里的加法在 1400 断点会自动跟着变成 720 → 760 */
+  :root { --content-entry: calc(var(--content) + 160px); }
+}
+
+@media (min-width: 1400px) {
+  :root { --content: 600px; }
+}
+
+/* 桌面常规屏高：收紧竖向节奏，保证从 1280×800 起一屏容纳 */
+@media (min-width: 1024px) and (max-height: 940px) {
+  .pane { padding-top: var(--s-12); padding-bottom: var(--s-16); }
+  /* 信笺底部留白 46px 时，最后一行「领取时间」离袋口折线只剩 7px，
+     和上方 16px 的行距咬得太死；补到 56px 后是 17px，与 1080 那档一致。
+     这一段留白藏在信封前片后面，加多少都不会改变信封外形与折角遮盖 */
+  .cert { --sheet-padt: var(--s-20); --sheet-padb: 56px; --env-lift: 80px; --env-drop: 76px; --pocket-h: 104px; }
+  .offer { margin-top: var(--s-32); }
+  .act { margin-top: var(--s-32); }
+  /* 1280×800 这一屏最紧：成功态按钮离信笺收 8px，正好一屏放下 */
+  .pane--success .btn { margin-top: var(--s-24); }
+}
+
+/* 窄屏 */
+@media (max-width: 639px) {
+  .topbar { height: 56px; padding: 0 var(--s-20); gap: var(--s-12); }
+  .topbar__div { display: none; }
+  .topbar__right { gap: var(--s-12); }
+
+  /* 窄屏：净空区本身已宽于视口（pane 335 + 64 = 399 > 375），
+     这里不做盒子对齐，保持"占满剩余高度、内容顶对齐"的原行为 */
+  .main {
+    flex: 1 0 auto;
+    margin: 0 auto;
+    padding: var(--s-16) var(--s-20) 0;
+    align-items: flex-start;
+  }
+  .pane { padding: var(--s-24) 0 var(--s-24); }
+  /* 入口态那一版：窄屏四边内边距统一 24（上下的 24 来自上面那条 .pane，这里补左右）
+     - 16 在宽屏上等于没有（内容离框还有 200px），窄屏却是全部余量：375 下框内宽
+       335，左右各 16 只剩 301 可用，插画和表单几乎是顶着描边画的
+     - 取 24 是为了和上下对齐 —— 一个"版"四边等距才像压出来的边距，而不是内容外
+       溢后被框削掉一截；代价是 375 下内宽 285，「验证后…」那行注释从 1 行变 2 行
+       （它的自然宽度 299，内宽要 ≥300 才排得下），高度多 22px，但 .main 在窄屏是
+       flex:1 0 auto、内容是垂直居中的，面板长高只会上下各匀 11px，不会顶出滚动 */
+  .pane.pane--entry,
+  .pane.pane--success { padding-left: var(--s-24); padding-right: var(--s-24); }
+
+  /* 标题断行：窄屏一行只放得下 5-6 个字，默认（汉字之间任意位置都可断）会把词劈开
+     （「新伙伴」→「新伙 / 伴」）。keep-all 只在标点处断，带逗号的文案就断在逗号后；
+     overflow-wrap: anywhere 是兜底 —— 见 .headline 主规则那条说明，
+     无标点又超宽的文案（如「从一个灵感开始共创」在 320 上）靠它才不会溢出 */
+  .headline { word-break: keep-all; overflow-wrap: anywhere; }
+
+  /* 信笺在窄屏占更宽，信封与折边同比收一档，保持「抽出来」的比例 */
+  /* 窄屏放不下「标签 + 值」两列，改回单列两端对齐，避免时间被截断 */
+  .cert__meta { grid-template-columns: 1fr; gap: var(--s-6); }
+  .cert__meta > div { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s-12); }
+  .cert__meta dd { margin: 0; }
+
+  .cert {
+    /* 窄屏信笺是唯一一块真正"按比例缩"的容器：82% 宽 + 左右各 20px 内边距，
+       390 下正文只剩 204px —— 「上海人工智能实验室 · 专属体验席位」差 6px 排不下，
+       最后一个「位」单独掉到第二行；副行「≈ 5,000 Mtokens · 发放日起 180 天有效」
+       同样把「有效」挤下去。
+       改宽到 88%、边距收到 12：390 下正文 238（两行都排得下），
+       360 下 211、320 下 176 —— 排不下的断点会落在「·」和空格处，
+       第二行总是完整的一段，不会只剩一两个字。
+       信封仍是通栏，88% 的信笺两侧各留 6% 的袋口，抽出关系不变。 */
+    --sheet-w: 88%;
+    --sheet-padx: var(--s-12);
+    --sheet-padt: var(--s-20);
+    --sheet-padb: 58px;
+    --env-lift: 76px;
+    --env-drop: 74px;
+    --pocket-h: 104px;
+  }
+
+  /* 信笺里两行说明文字：CJK 默认可在任意两字之间断，实测 360 下会断成
+     「…专属体验席 / 位」，最后一个字孤零零掉行。keep-all 只允许在空格处断，
+     于是第二行总是完整的一段（「专属体验席位」「发放日起 180 天有效」）。 */
+  .cert__org,
+  .cert__sub { word-break: keep-all; }
+
+  /* 成功态竖向留白：窄屏一屏本来就有余量，24/24 会让标题上方空出一大块。
+     收到 16 后整块"版"更贴内容，下方按钮与注释也不会离框底太远。 */
+  .pane.pane--success { padding-top: var(--s-16); padding-bottom: var(--s-16); }
+  .pane--success .cert { margin-top: var(--s-20); }
+
+  .headline { line-height: 1.55; }
+
+  .offer { margin-top: var(--s-32); }
+  .act { margin-top: var(--s-32); max-width: none; }
+  .input input { font-size: 16px; }         /* 防止 iOS 聚焦缩放 */
+
+  /* 原型开关在窄屏改为固定在顶栏下方
+     - 原来是随文档流排在页脚后面（为了不遮挡邮箱箭头和领取按钮），但页脚改成
+       吸底之后，它正好落在页脚上沿的渐隐带里：暗色下是一块淡淡的方框，
+       浅色下直接是一张白卡片从链接背后透出来。任何"半透明的贴底条"都会
+       把身后的东西透出来，所以只能让它离开那块区域
+     - 放在顶栏下方而不是页脚下沿之上：页脚高度是内容撑出来的，写死偏移在
+       带安全区的机型上会错位；顶部只需要避开 56px 的顶栏，没有这个耦合
+     - 覆盖的是 earthrise 插画那块装饰区，不挡标题、输入框、按钮和协议链接 */
+  .switch {
+    position: fixed;
+    top: calc(56px + var(--s-8));
+    right: var(--s-12);
+    bottom: auto;
+    width: max-content;
+    max-width: calc(100% - 24px);
+    margin: 0;
+    padding: var(--s-6);
+    gap: var(--s-6);
+  }
+  .switch__seg .seg { height: 26px; padding: 0 var(--s-8); font-size: 13px; }
+  .switch__dots { gap: var(--s-8); }
+  .switch__dots .dot { font-size: 13px; }
+
+  /* 浮层：窄屏同样浮在页面正中，不做底部抽屉
+     - 四边留 16；上下各让出安全区，卡片自身限高并可内部滚动
+     - 四角同圆角，标题居中，与参考稿的「居中卡片」一致 */
+  .modal-root {
+    align-items: center;
+    padding: calc(var(--s-16) + env(safe-area-inset-top, 0)) var(--s-16)
+             calc(var(--s-16) + env(safe-area-inset-bottom, 0));
+  }
+  .modal {
+    max-width: 400px;
+    max-height: calc(100dvh - var(--s-32) - env(safe-area-inset-top, 0) - env(safe-area-inset-bottom, 0));
+    border-radius: var(--r-2xl);
+    padding: var(--s-24) var(--s-20);
+    animation: modalIn var(--d-mid) cubic-bezier(.2,.8,.3,1);
+  }
+  .modal__head { padding-right: 0; text-align: center; }
+  .modal__title { font-size: 19px; }
+  .modal__sub { margin-top: var(--s-8); font-size: 13px; }
+  .modal__form { margin-top: var(--s-24); }
+  .modal__foot { text-align: center; }
+
+  /* 邮箱冲突浮层是一串左对齐的选项卡片，标题居中会和卡片错位，
+     因此窄屏也保持左对齐；右侧留出关闭按钮的位置 */
+  .modal--wide .modal__head { text-align: left; padding-right: var(--s-32); }
+  .modal--wide .modal__title { font-size: 17px; }
+
+  /* 页脚在窄屏是吸底的：高度直接等于"被盖住的屏幕面积"，必须贴着内容收。
+     原来底部留 88px 是为了避开当时固定在右下角的原型开关，开关改成随文档流
+     之后这块就成了纯空白 —— 一行渐变过渡带拖到 125px 高，链接会浮在没有
+     底色的透明区上，和正文叠在一起。现在只留 12px + 安全区 */
+  .foot {
+    padding: var(--s-12) var(--s-20) calc(var(--s-12) + env(safe-area-inset-bottom, 0));
+  }
+  .foot__links { margin-top: 0; }
+
+  .toasts { bottom: calc(96px + env(safe-area-inset-bottom, 0)); }
+}
+
+/* 窄且矮（SE 等 320×568~720）再压一档纵向节奏，保证一屏不出滚动条 */
+@media (max-width: 639px) and (max-height: 760px) {
+  .pane { padding: var(--s-16) 0 var(--s-16); }
+  .offer { margin-top: var(--s-24); }
+  .offer__points { margin-top: var(--s-16); }
+  .act { margin-top: var(--s-20); }
+}
+
+/* 矮屏（横屏 / 小笔电）压缩纵向节奏 */
+@media (max-height: 840px) and (min-width: 640px) {
+  .pane { padding: var(--s-8) 0 var(--s-16); }
+  .cert { --sheet-padt: var(--s-20); --sheet-padb: 56px; --env-lift: 74px; --env-drop: 70px; --pocket-h: 98px; margin-top: var(--s-24); }
+  /* 印章换成 ASCII 字面之后比原来的 40px 圆章高 24px，1366×768 会多出 24px 滚动。
+     这 24px 不压印章（字面一压就糊），改从 .main 的上下留白里出：
+     32 → 20 省 24，印章尺寸在矮屏与常规屏完全一致，字面不会忽大忽小 */
+  .main { padding-top: var(--s-20); padding-bottom: var(--s-20); }
+  .offer { margin-top: var(--s-24); }
+  .offer__points { margin-top: var(--s-16); }
+  .act { margin-top: var(--s-24); }
+  .foot { padding-top: var(--s-8); padding-bottom: var(--s-12); }
+}
+
+/* 减弱动效 */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .001ms !important;
+  }
+  .pane > * { opacity: 1; transform: none; }
+}
+
+
+/* === 路线 2：超细 1px 单色粒子波浪背景 + 浅色分层 + 领取波峰动效 === */
+
+/* 隐藏原左右噪点装饰图与点阵兜底，让超细 1px 粒子波浪成为纯净背景主角 */
+.main__deco,
+.atmos {
+  display: none !important;
+}
+
+.luminous-fold {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* 浅色模式外围留白收敛：暖纸底色 + 卡片纯平微浮起（遵循无 shadow 规范） */
+[data-theme="light"] {
+  --bg-canvas: #F3F3EE;
+  --pane-edge: #C4C8D0;
+  --bar-solid: rgba(243, 243, 238, .92);
+  --bar-clear: rgba(243, 243, 238, 0);
+}
+[data-theme="light"] .pane--entry,
+[data-theme="light"] .pane--success {
+  background: rgba(247, 247, 243, .46);
+}
+
+/* 标题明度反差：保留克制科技编辑感 */
+.headline .hl-dim {
+  color: var(--fg-mute);
+  font-weight: 400;
+}
+
+/* 暗色模式信封：纯正哑光黑卡三档明度阶梯 + 利落细银灰发丝切边（仅作用于暗色，不覆盖浅色） */
+:root:not([data-theme="light"]),
+[data-theme="dark"] {
+  --paper-bg: #1B1B1E;
+  --paper-line: #2F2F34;
+  --paper-rule: #252529;
+  --env-back: #0D0D0E;
+  --env-flap: #121214;
+  --env-front: #141416;
+  --env-edge: #2B2B30;
+  --env-grain: #000000;
+  --claim-edge-soft: rgba(118, 161, 218, .38);
+}
+[data-theme="light"] {
+  --claim-edge-soft: rgba(21, 84, 168, .28);
+}
+
+/* 领取成功态：柔和克制的微蓝发丝过渡 + 金额定格 */
+.pane--success.is-claim-pulse {
+  animation: claimBorderPulse 1.2s ease-out;
+}
+@keyframes claimBorderPulse {
+  0%   { border-color: var(--claim-edge-soft); }
+  45%  { border-color: var(--claim-edge-soft); }
+  100% { border-color: var(--pane-edge); }
+}
+
+#certPoints {
+  cursor: pointer;
+}
+#certPoints.is-locked {
+  animation: claimPointsLock .65s steps(6, end);
+}
+@keyframes claimPointsLock {
+  0%   { color: var(--accent); }
+  50%  { color: var(--fg-strong); }
+  75%  { color: var(--accent); }
+  100% { color: var(--fg-strong); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pane--success.is-claim-pulse,
+  #certPoints.is-locked {
+    animation: none !important;
+  }
+}
+
+
+/* === 领取成功页彩蛋位：透明背景可拖拽 Bayer 抖动地球 === */
+.seal--hidden {
+  display: none !important;
+}
+.globe-egg {
+  position: relative;
+  width: 100%;
+  max-width: 360px;
+  aspect-ratio: 2 / 1;
+  margin: 0 auto var(--s-24);
+  background: transparent;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.globe-egg.is-dragging {
+  cursor: grabbing;
+}
+@media (max-height: 840px) and (min-width: 640px) {
+  .globe-egg {
+    max-width: 320px;
+    margin-bottom: var(--s-16);
+  }
+}
+
+
+/* 袋口轻扬半调墨点微尘画布 */
+.cert__motes {
+  position: absolute;
+  left: -12px;
+  right: -12px;
+  top: -28px;
+  bottom: 0;
+  width: calc(100% + 24px);
+  height: calc(100% + 28px);
+  pointer-events: none;
+  z-index: 4;
+}
+
+
+/* === FLAGSHIP TECH POLISH (Spotlight Border + Volumetric Glow + Claim Scan Beam) === */
+
+:root:not([data-theme="light"]),
+[data-theme="dark"] {
+  --spot-hi: rgba(220, 236, 255, .92);
+  --spot-mid: rgba(118, 161, 218, .62);
+  --spot-fill: rgba(118, 161, 218, .075);
+  --glow-top: rgba(53, 115, 197, .24);
+  --glow-bot: rgba(118, 161, 218, .12);
+  --glow-surge: rgba(118, 161, 218, .34);
+  --beam-line: rgba(186, 214, 248, .55);
+  --beam-trail: rgba(118, 161, 218, .11);
+}
+
+[data-theme="light"] {
+  --spot-hi: rgba(21, 84, 168, .82);
+  --spot-mid: rgba(63, 125, 207, .38);
+  --spot-fill: rgba(21, 84, 168, .045);
+  --glow-top: rgba(21, 84, 168, .095);
+  --glow-bot: rgba(100, 149, 214, .065);
+  --glow-surge: rgba(21, 84, 168, .17);
+  --beam-line: rgba(21, 84, 168, .32);
+  --beam-trail: rgba(21, 84, 168, .048);
+}
+
+50%      { opacity: 1;   transform: translateX(-50%) scale(1.06); }
+}
+
+/* 背景 Luminous Fold 四周边缘柔和羽化，融入体积光与画布 */
+.luminous-fold {
+  -webkit-mask-image:
+    linear-gradient(to right, transparent 0%, #000 8%, #000 92%, transparent 100%),
+    linear-gradient(to bottom, transparent 0%, #000 7%, #000 93%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to right, transparent 0%, #000 8%, #000 92%, transparent 100%),
+    linear-gradient(to bottom, transparent 0%, #000 7%, #000 93%, transparent 100%);
+  mask-composite: intersect;
+}
+
+/* 暗色模式卡片补一层轻透深底，让流光边框与体积光层次更立体 */
+[data-theme="dark"] .pane--entry,
+[data-theme="dark"] .pane--success {
+  background: rgba(16, 17, 20, .38);
+}
+
+/* 2. Linear / Vercel 风格鼠标跟随流光边框（Spotlight Border） */
+.pane--entry,
+.pane--success {
+  --mx: 50%;
+  --my: 50%;
+  --spot-op: 0;
+}
+
+.pane__spot-border {
+  position: absolute;
+  inset: -1px;
+  padding: 1.5px;
+  pointer-events: none;
+  z-index: 3;
+  opacity: var(--spot-op);
+  transition: opacity .35s ease;
+  background: radial-gradient(
+    280px circle at var(--mx) var(--my),
+    var(--spot-hi) 0%,
+    var(--spot-mid) 36%,
+    transparent 72%
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+}
+
+.pane__spot-fill {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: var(--spot-op);
+  transition: opacity .4s ease;
+  background: radial-gradient(
+    420px circle at var(--mx) var(--my),
+    var(--spot-fill) 0%,
+    transparent 65%
+  );
+}
+
+/* 确保卡片内容稳居 spot-fill 之上 */
+.pane--entry > *:not(.pane__spot-border):not(.pane__spot-fill):not(.pane__dots):not(.pane__dots-lit):not(.pane__orbits),
+.pane--success > *:not(.pane__spot-border):not(.pane__spot-fill):not(.pane__dots):not(.pane__dots-lit):not(.pane__orbits):not(.pane__scan-clip) {
+  position: relative;
+  z-index: 1;
+}
+
+/* 主按钮细腻流光扫过 + 箭头轻滑交互 */
+.btn--primary {
+  position: relative;
+  overflow: hidden;
+}
+.btn--primary::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    112deg,
+    transparent 24%,
+    rgba(136, 173, 221, .28) 50%,
+    transparent 76%
+  );
+  transform: translateX(-125%);
+  transition: transform .68s cubic-bezier(.22, 1, .36, 1);
+  pointer-events: none;
+}
+.btn--primary:not(:disabled):hover::after {
+  transform: translateX(125%);
+}
+.btn--primary svg {
+  transition: transform .25s cubic-bezier(.22, 1, .36, 1);
+}
+.btn--primary:not(:disabled):hover svg {
+  transform: translateX(3px);
+}
+
+/* 3. 领取解锁微光扫描：严格裁切在凭证内框，两端羽化、1px 细发丝轻掠 */
+.pane__scan-clip {
+  position: absolute !important;
+  inset: 34px 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 5 !important;
+}
+.pane__scan-beam {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 44px;
+  opacity: 0;
+  transform: translateY(-44px);
+  background: linear-gradient(
+    to bottom,
+    transparent 0%,
+    var(--beam-trail) 100%
+  );
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 18%, #000 82%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 18%, #000 82%, transparent 100%);
+}
+.pane__scan-beam::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--beam-line) 24%,
+    var(--beam-line) 76%,
+    transparent 100%
+  );
+}
+
+.pane--success.is-claim-pulse .pane__scan-beam {
+  animation: claimScanBeam 1.15s cubic-bezier(.16, .84, .32, 1) forwards;
+}
+
+@keyframes claimScanBeam {
+  0%   { opacity: 0; transform: translateY(-44px); }
+  14%  { opacity: .95; }
+  72%  { opacity: .68; }
+  100% { opacity: 0; transform: translateY(460px); }
+}
+
+@media (max-height: 840px) and (min-width: 640px), (max-width: 639px) {
+  .pane__scan-clip {
+    inset: 30px 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pane--success.is-claim-pulse .pane__scan-beam {
+    animation: none !important;
+  }
+}
+
+
+/* === 卡片内极简「邀请凭证」顶/底发丝眉脚 === */
+.pane.pane--entry,
+.pane.pane--success {
+  padding-top: 56px;
+  padding-bottom: 52px;
+}
+
+.pane__folio {
+  position: absolute !important;
+  left: 0;
+  right: 0;
+  height: 34px;
+  padding: 0 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10px;
+  letter-spacing: .12em;
+  color: var(--fg-faint);
+  pointer-events: none;
+  user-select: none;
+  z-index: 2 !important;
+}
+
+.pane__folio--top {
+  top: 0;
+  border-bottom: 1px solid var(--line-hair);
+}
+.pane__folio--bot {
+  bottom: 0;
+  border-top: 1px solid var(--line-hair);
+}
+
+[data-theme="light"] .pane__folio {
+  color: #8790A0;
+}
+[data-theme="light"] .pane__folio--top {
+  border-bottom-color: rgba(26, 35, 50, .08);
+}
+[data-theme="light"] .pane__folio--bot {
+  border-top-color: rgba(26, 35, 50, .08);
+}
+
+.pane__folio-l {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+}
+.pane__folio-r {
+  white-space: nowrap;
+  opacity: .85;
+}
+
+.pane__pip {
+  display: inline-block;
+  width: 4px;
+  height: 4px;
+  background: var(--fg-faint);
+  flex-shrink: 0;
+}
+.pane__pip.is-active {
+  background: var(--accent);
+}
+
+/* 矮屏与移动端紧凑收敛，保持一屏可读不拥挤 */
+@media (max-height: 840px) and (min-width: 640px) {
+  .pane.pane--entry,
+  .pane.pane--success {
+    padding-top: 48px;
+    padding-bottom: 44px;
+  }
+  .pane__folio {
+    height: 30px;
+  }
+}
+
+@media (max-width: 639px) {
+  .pane.pane--entry,
+  .pane.pane--success {
+    padding-top: 46px;
+    padding-bottom: 44px;
+  }
+  .pane__folio {
+    height: 30px;
+    padding: 0 12px;
+    font-size: 9px;
+    letter-spacing: .09em;
+  }
+}
+
+
+/* === 卡片内微距点阵底纹（静谧 18px 点阵 + 鼠标流光局部点亮） === */
+:root:not([data-theme="light"]),
+[data-theme="dark"] {
+  --pane-dot-base: rgba(255, 255, 255, .07);
+  --pane-dot-lit: rgba(136, 173, 221, .34);
+}
+[data-theme="light"] {
+  --pane-dot-base: rgba(26, 35, 50, .085);
+  --pane-dot-lit: rgba(21, 84, 168, .32);
+}
+
+.pane__dots,
+.pane__dots-lit {
+  position: absolute !important;
+  inset: 34px 0;
+  pointer-events: none;
+  z-index: 0 !important;
+  background-size: 18px 18px;
+  background-position: center center;
+}
+
+.pane__dots {
+  background-image: radial-gradient(circle, var(--pane-dot-base) 1px, transparent 1px);
+  -webkit-mask-image: radial-gradient(ellipse 88% 86% at 50% 50%, #000 55%, transparent 100%);
+  mask-image: radial-gradient(ellipse 88% 86% at 50% 50%, #000 55%, transparent 100%);
+}
+
+.pane__dots-lit {
+  background-image: radial-gradient(circle, var(--pane-dot-lit) 1px, transparent 1px);
+  opacity: var(--spot-op);
+  transition: opacity .35s ease;
+  -webkit-mask-image: radial-gradient(240px circle at var(--mx) calc(var(--my) - 34px), #000 0%, transparent 72%);
+  mask-image: radial-gradient(240px circle at var(--mx) calc(var(--my) - 34px), #000 0%, transparent 72%);
+}
+
+@media (max-height: 840px) and (min-width: 640px), (max-width: 639px) {
+  .pane__dots,
+  .pane__dots-lit {
+    inset: 30px 0;
+  }
+  .pane__dots-lit {
+    -webkit-mask-image: radial-gradient(240px circle at var(--mx) calc(var(--my) - 30px), #000 0%, transparent 72%);
+    mask-image: radial-gradient(240px circle at var(--mx) calc(var(--my) - 30px), #000 0%, transparent 72%);
+  }
+}
+
+
+/* === #2 礼遇区内嵌铭牌框 + #3 宽屏左右纵轴微刻度标尺 === */
+:root:not([data-theme="light"]),
+[data-theme="dark"] {
+  --offer-bg: rgba(22, 23, 27, .62);
+  --offer-border: rgba(255, 255, 255, .09);
+  --offer-tick: rgba(255, 255, 255, .28);
+  --ruler-minor: rgba(255, 255, 255, .10);
+  --ruler-major: rgba(255, 255, 255, .22);
+  --ruler-datum: rgba(118, 161, 218, .55);
+}
+
+[data-theme="light"] {
+  --offer-bg: rgba(255, 255, 255, .64);
+  --offer-border: rgba(26, 35, 50, .10);
+  --offer-tick: rgba(26, 35, 50, .28);
+  --ruler-minor: rgba(26, 35, 50, .11);
+  --ruler-major: rgba(26, 35, 50, .24);
+  --ruler-datum: rgba(21, 84, 168, .48);
+}
+
+/* #2 礼遇区内嵌铭牌框：1px 发丝框 + 哑光微内底 + 四角 6px 精密微角标 */
+.offer {
+  position: relative;
+  max-width: 364px;
+  margin-left: auto;
+  margin-right: auto;
+  padding: 22px 24px 20px;
+  background: var(--offer-bg);
+  border: 1px solid var(--offer-border);
+}
+.offer::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  pointer-events: none;
+  background-image:
+    linear-gradient(var(--offer-tick), var(--offer-tick)),
+    linear-gradient(var(--offer-tick), var(--offer-tick)),
+    linear-gradient(var(--offer-tick), var(--offer-tick)),
+    linear-gradient(var(--offer-tick), var(--offer-tick)),
+    linear-gradient(var(--offer-tick), var(--offer-tick)),
+    linear-gradient(var(--offer-tick), var(--offer-tick)),
+    linear-gradient(var(--offer-tick), var(--offer-tick)),
+    linear-gradient(var(--offer-tick), var(--offer-tick));
+  background-size:
+    1px 6px, 6px 1px,
+    1px 6px, 6px 1px,
+    1px 6px, 6px 1px,
+    1px 6px, 6px 1px;
+  background-position:
+    left top, left top,
+    right top, right top,
+    left bottom, left bottom,
+    right bottom, right bottom;
+  background-repeat: no-repeat;
+}
+
+}
+
+@media (max-height: 840px) and (min-width: 640px) {
+  .offer {
+    padding: 16px 20px 15px;
+  }
+}
+
+
+/* === 卡片内 1px 纯矢量星轨/经纬弧线水印 === */
+:root:not([data-theme="light"]),
+[data-theme="dark"] {
+  --orbit-stroke: rgba(255, 255, 255, .085);
+  --orbit-dash: rgba(255, 255, 255, .11);
+  --orbit-faint: rgba(255, 255, 255, .055);
+  --orbit-blue: rgba(118, 161, 218, .55);
+}
+
+[data-theme="light"] {
+  --orbit-stroke: rgba(26, 35, 50, .09);
+  --orbit-dash: rgba(26, 35, 50, .12);
+  --orbit-faint: rgba(26, 35, 50, .06);
+  --orbit-blue: rgba(21, 84, 168, .48);
+}
+
+.pane__orbits {
+  display: none;
+  position: absolute !important;
+  inset: 34px 0;
+  width: 100%;
+  height: calc(100% - 68px);
+  pointer-events: none;
+  z-index: 0 !important;
+  -webkit-mask-image:
+    linear-gradient(to bottom, transparent 0%, #000 12%, #000 88%, transparent 100%),
+    radial-gradient(ellipse 36% 78% at 50% 50%, rgba(0, 0, 0, .14) 0%, #000 72%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to bottom, transparent 0%, #000 12%, #000 88%, transparent 100%),
+    radial-gradient(ellipse 36% 78% at 50% 50%, rgba(0, 0, 0, .14) 0%, #000 72%);
+  mask-composite: intersect;
+}
+
+.orbit-line { stroke: var(--orbit-stroke); }
+.orbit-line--dash { stroke: var(--orbit-dash); }
+.orbit-line--faint { stroke: var(--orbit-faint); }
+.orbit-node { stroke: var(--orbit-dash); fill: var(--bg-canvas); }
+.orbit-node--blue { stroke: var(--orbit-blue); fill: var(--bg-canvas); }
+
+@media (min-width: 960px) {
+  .pane__orbits {
+    display: block;
+  }
+}
+
+@media (max-height: 840px) and (min-width: 640px) {
+  .pane__orbits {
+    inset: 30px 0;
+    height: calc(100% - 60px);
+  }
+}
