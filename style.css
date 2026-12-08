@@ -1745,13 +1745,17 @@ a { color: inherit; text-decoration: none; }
 /* 窄且矮（SE 等 320×568~720）再压一档纵向节奏，保证一屏不出滚动条 */
 @media (max-width: 639px) and (max-height: 760px) {
   .pane { padding: var(--s-16) 0 var(--s-16); }
+  /* 上面这条 .pane 压不过 .pane.pane--entry（类数 1:2），下面单独补一次，
+     否则 375×667 上入口态仍是 46/44，白白占掉 58px */
+  .pane.pane--entry,
+  .pane.pane--success { padding-top: var(--s-16); padding-bottom: var(--s-16); }
   .offer { margin-top: var(--s-24); }
   .offer__points { margin-top: var(--s-16); }
   .act { margin-top: var(--s-20); }
 }
 
 /* 矮屏（横屏 / 小笔电）压缩纵向节奏 */
-@media (max-height: 840px) and (min-width: 640px) {
+@media (max-height: 900px) and (min-width: 640px) {
   .pane { padding: var(--s-8) 0 var(--s-16); }
   .cert { --sheet-padt: var(--s-20); --sheet-padb: 56px; --env-lift: 74px; --env-drop: 70px; --pocket-h: 98px; margin-top: var(--s-24); }
   /* 印章换成 ASCII 字面之后比原来的 40px 圆章高 24px，1366×768 会多出 24px 滚动。
@@ -1877,7 +1881,7 @@ a { color: inherit; text-decoration: none; }
 .globe-egg.is-dragging {
   cursor: grabbing;
 }
-@media (max-height: 840px) and (min-width: 640px) {
+@media (max-height: 900px) and (min-width: 640px) {
   .globe-egg {
     max-width: 320px;
     margin-bottom: var(--s-16);
@@ -2074,7 +2078,7 @@ a { color: inherit; text-decoration: none; }
   100% { opacity: 0; transform: translateY(460px); }
 }
 
-@media (max-height: 840px) and (min-width: 640px), (max-width: 639px) {
+@media (max-height: 900px) and (min-width: 640px), (max-width: 639px) {
   .pane__scan-clip {
     inset: 30px 0;
   }
@@ -2155,7 +2159,7 @@ a { color: inherit; text-decoration: none; }
 }
 
 /* 矮屏与移动端紧凑收敛，保持一屏可读不拥挤 */
-@media (max-height: 840px) and (min-width: 640px) {
+@media (max-height: 900px) and (min-width: 640px) {
   .pane.pane--entry,
   .pane.pane--success {
     padding-top: 48px;
@@ -2216,7 +2220,7 @@ a { color: inherit; text-decoration: none; }
   mask-image: radial-gradient(240px circle at var(--mx) calc(var(--my) - 34px), #000 0%, transparent 72%);
 }
 
-@media (max-height: 840px) and (min-width: 640px), (max-width: 639px) {
+@media (max-height: 900px) and (min-width: 640px), (max-width: 639px) {
   .pane__dots,
   .pane__dots-lit {
     inset: 30px 0;
@@ -2287,7 +2291,7 @@ a { color: inherit; text-decoration: none; }
 
 }
 
-@media (max-height: 840px) and (min-width: 640px) {
+@media (max-height: 900px) and (min-width: 640px) {
   .offer {
     padding: 16px 20px 15px;
   }
@@ -2340,9 +2344,73 @@ a { color: inherit; text-decoration: none; }
   }
 }
 
-@media (max-height: 840px) and (min-width: 640px) {
+@media (max-height: 900px) and (min-width: 640px) {
   .pane__orbits {
     inset: 30px 0;
     height: calc(100% - 60px);
   }
+}
+
+/* 极矮屏（≤820）：earthrise 插画按高度收一档，把主按钮拉回一屏内。
+   实测 1366×768：pane 761 + topbar 64 + 页脚 42 = 867，超出视口 99px，
+   按钮底边落在吸底页脚下面（被渐隐带压掉半截）。
+   插画是唯一「等比可缩」的一块：360→260 宽，高度 180→130，省 50；
+   再配合四边内边距与段间距各收一档，共省约 110px。
+   文字、信笺与按钮尺寸一律不动 —— 它们缩了就不是同一套版式了。 */
+@media (max-height: 820px) and (min-width: 640px) {
+  .earthrise {
+    max-width: 260px;
+    margin-bottom: var(--s-16);
+  }
+  /* 成功页那颗可拖拽的 Bayer 地球同理（aspect-ratio 2/1）：
+     320 → 220 宽，160 → 110 高 */
+  .globe-egg {
+    max-width: 220px;
+    margin-bottom: var(--s-12);
+  }
+  .pane.pane--entry,
+  .pane.pane--success {
+    padding-top: var(--s-24);
+    padding-bottom: var(--s-24);
+  }
+  .pane--entry .headline,
+  .pane--success .headline {
+    line-height: 1.4;
+  }
+  .pane--success .cert { margin-top: var(--s-16); }
+  .offer { margin-top: var(--s-16); }
+  .act { margin-top: var(--s-16); }
+}
+
+/* 更矮（≤740，含 1280×720 与笔记本 150% 缩放）：插画再收一档 */
+@media (max-height: 740px) and (min-width: 640px) {
+  .earthrise {
+    max-width: 200px;
+    margin-bottom: var(--s-12);
+  }
+  .pane.pane--entry .headline { font-size: clamp(26px, 1.4vw + 14px, 32px); }
+}
+
+/* 极矮窗口（≤660，横屏笔记本 / 分屏）：插画让位给主按钮。
+   这一档再缩插画就只剩一团噪点，不如整块让出来 ——
+   版心、信笺与按钮保持原尺寸，只是没有主视觉。 */
+@media (max-height: 660px) and (min-width: 640px) {
+  /* 必须压过 .earthrise.is-ready 的 display:block（类数相同才拼得过） */
+  .earthrise.is-ready { display: none; }
+}
+
+/* 小屏手机（≤740 高，iPhone SE / 小尺寸 Android）：主视觉整块让位，
+   把「输入 + 主按钮」拉回首屏 —— 143px 的插画在这种屏幕上要占掉近四分之一高度，
+   而这一屏真正要用户做的事只有一件事。
+   注：这一组必须留在文件末尾，否则压不过后面 .pane--entry 的 46/44。 */
+@media (max-width: 639px) and (max-height: 740px) {
+  .earthrise.is-ready { display: none; }
+  /* 成功页的彩蛋地球同样让位；375×667 上它占 143px，按钮会被顶到折叠线以下 */
+  .globe-egg { display: none; }
+  /* 上边距取 52 而不是 16：插画撤掉后，固定在顶栏下方的原型开关（top: 64px、
+     约 48px 高）正好压在标题上 —— 那条开关原本就是借插画那块装饰区安身的 */
+  .pane.pane--entry,
+  .pane.pane--success { padding-top: 52px; padding-bottom: var(--s-16); }
+  .offer { margin-top: var(--s-16); }
+  .pane--success .cert { margin-top: var(--s-16); }
 }
