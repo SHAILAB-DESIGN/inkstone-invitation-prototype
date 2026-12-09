@@ -653,6 +653,9 @@
     if (els.orgSeat) {
       els.orgSeat.hidden = showGeneric;
     }
+    $$('.offer__points, .offer__equiv').forEach(function (el) {
+      el.hidden = !DATA.org;
+    });
     var certOrgEl = $('#certOrg');
     if (certOrgEl) {
       certOrgEl.textContent = displayOrg + ' · ' + DATA.seat;
