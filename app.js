@@ -16,8 +16,22 @@
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
 
+  /* 机构专属链接映射：支持 ?org=sjtu / ?org=shlab 或直接传中文机构名 ?org=上海交通大学 */
+  var ORG_PRESETS = {
+    sjtu: '上海交通大学',
+    shlab: '上海人工智能实验室',
+    tsinghua: '清华大学',
+    fudan: '复旦大学',
+    pku: '北京大学',
+    zju: '浙江大学'
+  };
+
+  /* 非专属链接（通用入口）时的默认引导文案 */
+  var GENERIC_ORG_PROMPT = '输入邀请码获取专属席位';
+
   var DATA = {
-    org: '上海人工智能实验室',
+    org: '',             // 空字符串表示非专属通用链接
+    resolvedOrg: '上海交通大学', // 通用链接校验邀请码后解析出的机构名
     seat: '专属体验席位',
     points: 100000,
     tokens: 5000,
@@ -68,6 +82,8 @@
     stage: $('.stage'),
     paneEntry: $('#paneEntry'),
     paneSuccess: $('#paneSuccess'),
+    orgName: $('#orgName'),
+    orgSeat: $('#orgSeat'),
     actCode: $('#actCode'),
     actDirect: $('#actDirect'),
     accountInfo: $('#accountInfo'),
@@ -591,6 +607,71 @@
   /* ---------------------------------------------------------
      版本 / 异常状态
      --------------------------------------------------------- */
+  function resolveOrgFromParam(raw) {
+    if (!raw) return '';
+    var trimmed = decodeURIComponent(String(raw)).trim();
+    if (!trimmed) return '';
+    var key = trimmed.toLowerCase();
+    return ORG_PRESETS[key] || trimmed;
+  }
+
+  function resolveOrgFromCode(codeStr) {
+    var c = (codeStr || '').trim().toUpperCase();
+    if (c.indexOf('SJTU') === 0) return '上海交通大学';
+    if (c.indexOf('LAB') === 0 || c.indexOf('SHLAB') === 0) return '上海人工智能实验室';
+    if (c.indexOf('THU') === 0) return '清华大学';
+    if (c.indexOf('FDU') === 0) return '复旦大学';
+    return DATA.resolvedOrg || '上海交通大学';
+  }
+
+  function currentOrgMode() {
+    if (!DATA.org) return 'generic';
+    if (DATA.org === ORG_PRESETS.sjtu) return 'sjtu';
+    if (DATA.org === ORG_PRESETS.shlab) return 'shlab';
+    return 'custom';
+  }
+
+  function renderOrg() {
+    var hasDedicatedOrg = Boolean(DATA.org);
+    if (els.orgName) {
+      els.orgName.textContent = hasDedicatedOrg ? DATA.org : GENERIC_ORG_PROMPT;
+      els.orgName.classList.toggle('is-generic', !hasDedicatedOrg);
+    }
+    if (els.orgSeat) {
+      els.orgSeat.hidden = !hasDedicatedOrg;
+    }
+    var displayOrg = DATA.org || DATA.resolvedOrg || '上海交通大学';
+    var certOrgEl = $('#certOrg');
+    if (certOrgEl) {
+      certOrgEl.textContent = displayOrg + ' · ' + DATA.seat;
+    }
+    var mode = currentOrgMode();
+    $$('#orgStates .dot').forEach(function (b) {
+      var on = b.dataset.orgMode === mode;
+      b.classList.toggle('is-on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+
+  function setOrgMode(mode) {
+    if (mode === 'generic') {
+      DATA.org = '';
+    } else if (ORG_PRESETS[mode]) {
+      DATA.org = ORG_PRESETS[mode];
+      DATA.resolvedOrg = DATA.org;
+    }
+    // 同步地址栏参数（仅在 http/https 下，避免 Canvas/file 环境报错）
+    try {
+      if (location.protocol === 'http:' || location.protocol === 'https:') {
+        var u = new URL(location.href);
+        if (DATA.org) u.searchParams.set('org', mode);
+        else u.searchParams.delete('org');
+        history.replaceState(null, '', u.toString());
+      }
+    } catch (err) {}
+    renderOrg();
+  }
+
   function render() {
     var halted = state.ex === 'soldout' || state.ex === 'expired';
     /* 异常态两个方案表现一致：直接给「席位抢光 / 活动到期」的结论。
@@ -642,6 +723,7 @@
         : '使用手机号注册或登录，礼遇自动发放至账户';
 
     setFieldError(els.code, false);
+    renderOrg();
     syncSwitch();
   }
 
@@ -740,6 +822,9 @@
         render();
         revealHalt();
         return;
+      }
+      if (!DATA.org) {
+        DATA.resolvedOrg = resolveOrgFromCode(v);
       }
       openModal();
     }, 620);
@@ -873,7 +958,7 @@
 
     els.certAccount.textContent = maskPhone(opt.phone);
     els.certTime.textContent = nowText();
-    $('#certOrg').textContent = DATA.org + ' · ' + DATA.seat;
+    $('#certOrg').textContent = (DATA.org || DATA.resolvedOrg || '上海交通大学') + ' · ' + DATA.seat;
 
     els.paneEntry.hidden = true;
     els.paneSuccess.hidden = false;
@@ -1040,6 +1125,10 @@
     $$('#accountStates .dot').forEach(function (b) {
       b.addEventListener('click', function () { setException(b.dataset.accountState); });
     });
+    // 右下角切换：链接类型（通用链接 vs 机构专属链接）
+    $$('#orgStates .dot').forEach(function (b) {
+      b.addEventListener('click', function () { setOrgMode(b.dataset.orgMode); });
+    });
   }
 
   /* ---------------------------------------------------------
@@ -1055,12 +1144,19 @@
     }
     setTheme(want === 'light' ? 'light' : 'dark', false);
 
-    // 机构名从参数覆盖（演示后台配置）
-    var org = params.get('org');
-    if (org) {
-      DATA.org = decodeURIComponent(org);
-      $('#orgName').textContent = DATA.org;
-      $('#certOrg').textContent = DATA.org + ' · ' + DATA.seat;
+    // 机构专属 URL 识别：支持 ?org=sjtu / ?org=shlab / ?org=上海交通大学，或路径/hash 中的 org 参数
+    var orgRaw = params.get('org');
+    if (!orgRaw && location.hash) {
+      var hm = location.hash.match(/(?:^|[#&?])org=([^&]+)/i);
+      if (hm) orgRaw = hm[1];
+    }
+    var resolved = resolveOrgFromParam(orgRaw);
+    if (resolved) {
+      DATA.org = resolved;
+      DATA.resolvedOrg = resolved;
+    } else {
+      // 非专属链接：展示「输入邀请码获取专属席位」
+      DATA.org = '';
     }
 
     // 版本：?v=code|direct|account

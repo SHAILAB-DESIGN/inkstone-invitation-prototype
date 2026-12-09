@@ -63,7 +63,7 @@
             <div><dt>TPM</dt><dd>2M</dd></div>
             <div><dt>墨点有效期</dt><dd>发放日 + 180 天</dd></div>
           </dl>
-          <p class="pop__note">1000 墨点 = 50 Mtokens。礼遇由端砚定向发放给机构邀请账号，不可转让。</p>
+          <p class="pop__note">1000 墨点 = 50M tokens。礼遇由端砚定向发放给机构邀请账号，不可转让。</p>
         </div>
       </div>
       <span class="topbar__div" aria-hidden="true"></span>
@@ -116,23 +116,23 @@
         <circle class="orbit-node" cx="598" cy="388" r="1.8" stroke-width="1" vector-effect="non-scaling-stroke" />
       </svg>
       <div class="pane__folio pane__folio--top" aria-hidden="true">
-        <span class="pane__folio-l"><i class="pane__pip"></i>INSTITUTIONAL INVITE</span>
-        <span class="pane__folio-r">SAGE · INKSTONE / 2026</span>
+        <span class="pane__folio-l"><i class="pane__pip"></i>机构邀请</span>
+        <span class="pane__folio-r">书生·端砚</span>
       </div>
       <div class="earthrise">
         <canvas class="earthrise__canvas" id="earthriseCanvas" role="img" aria-label="地球从月球地平线升起的 ASCII 动画"></canvas>
       </div>
 
-      <h1 class="headline">从一个灵感开始共创</h1>
+      <h1 class="headline">激活 书生·端砚 机构专属席位</h1>
 
       <div class="offer reveal" data-reveal="2">
-        <p class="offer__org" id="orgName">上海人工智能实验室</p>
+        <p class="offer__org" id="orgName">上海交通大学</p>
         <p class="offer__seat" id="orgSeat">专属体验席位</p>
         <p class="offer__points">
           <span class="offer__num" data-mono>100,000</span>
           <span class="offer__unit">墨点</span>
         </p>
-        <p class="offer__equiv">≈ 5,000 Mtokens</p>
+        <p class="offer__equiv">≈ 5,000M tokens</p>
       </div>
 
       <div class="act reveal" data-reveal="3">
@@ -221,10 +221,6 @@
 
         <p class="act__note" id="actNote">验证后使用手机号注册或登录，礼遇自动发放至账户</p>
       </div>
-      <div class="pane__folio pane__folio--bot" aria-hidden="true">
-        <span class="pane__folio-l">DIRECT ACCESS · TIER I</span>
-        <span class="pane__folio-r">NO. LAB-2026-01</span>
-      </div>
     </section>
 
     <!-- ---------- 状态二：已领取 ---------- -->
@@ -250,8 +246,8 @@
       </svg>
       <div class="pane__scan-clip" aria-hidden="true"><div class="pane__scan-beam"></div></div>
       <div class="pane__folio pane__folio--top" aria-hidden="true">
-        <span class="pane__folio-l"><i class="pane__pip is-active"></i>PRIVILEGE ACTIVATED</span>
-        <span class="pane__folio-r">STATUS · BOUND</span>
+        <span class="pane__folio-l"><i class="pane__pip is-active"></i>已获取专属席位</span>
+        <span class="pane__folio-r">书生·端砚</span>
       </div>
       <!-- 彩蛋位：透明背景可拖拽 8×8 Bayer 抖动地球 -->
       <div class="globe-egg" id="bayerGlobe" role="img" aria-label="可拖拽旋转的 Bayer 抖动地球" title="按住可拖拽旋转"></div>
@@ -274,9 +270,9 @@
 
         <!-- 信笺：从信封里抽出来的那一页 -->
         <article class="cert__sheet">
-          <p class="cert__org" id="certOrg">上海人工智能实验室 · 专属体验席位</p>
+          <p class="cert__org" id="certOrg">上海交通大学 · 专属体验席位</p>
           <p class="cert__num"><span data-mono id="certPoints">0</span><span class="cert__unit">墨点</span></p>
-          <p class="cert__sub"><span>≈ 5,000 Mtokens</span> · <span>发放日起 180 天有效</span></p>
+          <p class="cert__sub"><span>≈ 5,000M tokens</span> · <span>发放日起 180 天有效</span></p>
           <dl class="cert__meta">
             <div><dt>领取账号</dt><dd data-mono id="certAccount">188****7355</dd></div>
             <div><dt>领取时间</dt><dd data-mono id="certTime">2026/12/03 13:26</dd></div>
@@ -332,10 +328,6 @@
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg>
       </button>
       <p class="act__note">席位已绑定至当前账号，可在「墨点账户」查看明细</p>
-      <div class="pane__folio pane__folio--bot" aria-hidden="true">
-        <span class="pane__folio-l">VERIFIED CREDENTIAL</span>
-        <span class="pane__folio-r">VALID · 180 DAYS</span>
-      </div>
     </section>
 
   </main>
@@ -364,6 +356,11 @@
       <button type="button" class="dot is-on" data-account-state="normal" aria-pressed="true"><i aria-hidden="true"></i>直接领取</button>
       <button type="button" class="dot" data-account-state="email" aria-pressed="false"><i aria-hidden="true"></i>邮箱验证</button>
       <button type="button" class="dot" data-account-state="emailFailed" aria-pressed="false"><i aria-hidden="true"></i>邮箱验证未通过</button>
+    </div>
+    <div class="switch__dots" id="orgStates" role="group" aria-label="链接类型切换">
+      <button type="button" class="dot" data-org-mode="generic" aria-pressed="false"><i aria-hidden="true"></i>通用链接</button>
+      <button type="button" class="dot is-on" data-org-mode="sjtu" aria-pressed="true"><i aria-hidden="true"></i>专属·上海交大</button>
+      <button type="button" class="dot" data-org-mode="shlab" aria-pressed="false"><i aria-hidden="true"></i>专属·人工智能实验室</button>
     </div>
   </div>
 
