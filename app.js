@@ -16,10 +16,10 @@
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
 
-  /* 机构专属链接映射：支持 ?org=sjtu / ?org=shlab 或直接传中文机构名 ?org=上海交通大学 */
+  /* 机构专属链接映射：支持 ?org=sjtu 或直接传中文机构名 ?org=上海交通大学 */
+  var DEFAULT_ORG = '上海交通大学';
   var ORG_PRESETS = {
     sjtu: '上海交通大学',
-    shlab: '上海人工智能实验室',
     tsinghua: '清华大学',
     fudan: '复旦大学',
     pku: '北京大学',
@@ -48,7 +48,7 @@
   var DEMO_EMAIL_OTP = '246810';
 
   /* 演示用：邀请码默认预置，进入「需邀请码」即可直接验证 */
-  var DEMO_CODE = 'LABBN6R2';
+  var DEMO_CODE = 'SJTU6R28';
 
   var state = {
     phase: 'entry',      // entry | success
@@ -58,6 +58,7 @@
        和免邀请码一样直接给结论；codeForm = true 表示点过「返回」、
        现在要显示邀请码输入框（校验完再回到结论） */
     codeForm: false,
+    orgVerified: false,
     busy: false,
     emailStep: 1,
     emailVerified: false,
@@ -90,6 +91,7 @@
     changePhoneBtn: $('#changePhoneBtn'),
     standardStates: $('#standardStates'),
     accountStates: $('#accountStates'),
+    orgStates: $('#orgStates'),
     emailVerify: $('#emailVerify'),
     emailVerifyTitle: $('#emailVerifyTitle'),
     emailBackBtn: $('#emailBackBtn'),
@@ -618,32 +620,45 @@
   function resolveOrgFromCode(codeStr) {
     var c = (codeStr || '').trim().toUpperCase();
     if (c.indexOf('SJTU') === 0) return '上海交通大学';
-    if (c.indexOf('LAB') === 0 || c.indexOf('SHLAB') === 0) return '上海人工智能实验室';
     if (c.indexOf('THU') === 0) return '清华大学';
     if (c.indexOf('FDU') === 0) return '复旦大学';
-    return DATA.resolvedOrg || '上海交通大学';
+    return DATA.resolvedOrg || DEFAULT_ORG;
   }
 
   function currentOrgMode() {
     if (!DATA.org) return 'generic';
     if (DATA.org === ORG_PRESETS.sjtu) return 'sjtu';
-    if (DATA.org === ORG_PRESETS.shlab) return 'shlab';
     return 'custom';
   }
 
+  /* 通用提示态（「输入邀请码获取专属席位」）仅出现在：
+     需邀请码页 + 非专属通用链接 + 尚未通过校验 + 未进入机构异常结论页 */
+  function shouldShowGenericPrompt() {
+    if (state.phase !== 'entry') return false;
+    if (state.ver !== 'code') return false;
+    if (DATA.org) return false;
+    if (state.orgVerified) return false;
+    var halted = state.ex === 'soldout' || state.ex === 'expired';
+    if (halted && !state.codeForm) return false;
+    return true;
+  }
+
   function renderOrg() {
-    var hasDedicatedOrg = Boolean(DATA.org);
+    var showGeneric = shouldShowGenericPrompt();
+    var displayOrg = DATA.org || DATA.resolvedOrg || DEFAULT_ORG;
     if (els.orgName) {
-      els.orgName.textContent = hasDedicatedOrg ? DATA.org : GENERIC_ORG_PROMPT;
-      els.orgName.classList.toggle('is-generic', !hasDedicatedOrg);
+      els.orgName.textContent = showGeneric ? GENERIC_ORG_PROMPT : displayOrg;
+      els.orgName.classList.toggle('is-generic', showGeneric);
     }
     if (els.orgSeat) {
-      els.orgSeat.hidden = !hasDedicatedOrg;
+      els.orgSeat.hidden = showGeneric;
     }
-    var displayOrg = DATA.org || DATA.resolvedOrg || '上海交通大学';
     var certOrgEl = $('#certOrg');
     if (certOrgEl) {
       certOrgEl.textContent = displayOrg + ' · ' + DATA.seat;
+    }
+    if (els.orgStates) {
+      els.orgStates.hidden = state.ver !== 'code';
     }
     var mode = currentOrgMode();
     $$('#orgStates .dot').forEach(function (b) {
@@ -654,6 +669,8 @@
   }
 
   function setOrgMode(mode) {
+    if (state.phase === 'success') backToEntry();
+    state.orgVerified = false;
     if (mode === 'generic') {
       DATA.org = '';
     } else if (ORG_PRESETS[mode]) {
@@ -762,6 +779,7 @@
     if (v === 'account' && ['normal', 'email', 'emailFailed'].indexOf(state.ex) < 0) state.ex = 'normal';
     if (v !== 'account' && (state.ex === 'email' || state.ex === 'emailFailed')) state.ex = 'normal';
     state.codeForm = false;   /* 换版本回到「直接给结论 / 直接领取」的初始形态 */
+    state.orgVerified = false;
     prefillDemoCode();
     render();
     if (v === 'account' && state.ex === 'emailFailed') openEmailConflict();
@@ -778,6 +796,7 @@
     if (state.phase === 'success') backToEntry();
     state.ex = e;
     state.codeForm = false;   /* 切异常态一律先给结论，要改邀请码再点「返回」 */
+    state.orgVerified = false;
     prefillDemoCode();
     if (e === 'emailFailed') {
       /* 独立演示态始终从未通过验证的第一步开始，避免沿用已验证状态 */
@@ -818,6 +837,7 @@
       /* 无论码对不对，校验完都回到结论：席位抢光 / 活动到期这一屏没有
          "验证通过"的分支可走，输入框只是「换个码再试」的入口 */
       if (state.ex === 'soldout' || state.ex === 'expired') {
+        if (!DATA.org) DATA.resolvedOrg = resolveOrgFromCode(v);
         state.codeForm = false;
         render();
         revealHalt();
@@ -825,6 +845,8 @@
       }
       if (!DATA.org) {
         DATA.resolvedOrg = resolveOrgFromCode(v);
+        state.orgVerified = true;
+        renderOrg();
       }
       openModal();
     }, 620);
@@ -1039,6 +1061,7 @@
        焦点交给输入框并全选，换码就是直接覆写，不用先删原有内容 */
     els.haltBackBtn.addEventListener('click', function () {
       state.codeForm = true;
+      state.orgVerified = false;
       render();
       els.code.focus({ preventScroll: true });
       els.code.select();
@@ -1060,7 +1083,7 @@
       if (e.key === 'Enter') { e.preventDefault(); verifyEmail(); }
     });
 
-    els.code.addEventListener('input', function () { setFieldError(els.code, false); });
+    els.code.addEventListener('input', function () { setFieldError(els.code, false); if (state.orgVerified) { state.orgVerified = false; renderOrg(); } });
     els.code.addEventListener('keydown', function (e) {
       if (e.key === 'Enter') { e.preventDefault(); verify(); }
     });
