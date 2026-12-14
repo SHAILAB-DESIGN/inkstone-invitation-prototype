@@ -20,19 +20,19 @@
   var DECODE_CHARS = '.:-=+*#01';
 
   var CFG = {
-    periodMs: 14500,   // 背景慢节奏：14.5 秒一个完整折叠周期
+    periodMs: 36000,   // 背景慢节奏：36 秒一个完整折叠周期
     phase: 10,
     rowLag: 16,
-    drive: 190,
+    drive: 55,
     heightMax: 88,
     heightMin: 8,
     centerY: 50,
     lag: 54,
     lagCurve: 100,
     hoverRadius: 14,
-    hoverLift: 45,
-    hoverBright: 35,
-    pressBoost: 80,
+    hoverLift: 22,
+    hoverBright: 6,
+    pressBoost: 15,
     pointerEaseMs: 320,
     hover: 48,
   };
@@ -111,7 +111,7 @@
       claimPulse = 0;
     }
 
-    var rate = (1 + ptr.down * (CFG.pressBoost / 100) * k) + claimPulse * 2.6;
+    var rate = (1 + ptr.down * (CFG.pressBoost / 100) * k) + claimPulse * 0.6;
     if (!reduced) clock += dt * rate;
 
     ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -151,7 +151,7 @@
     var lagX = (CFG.lag / 50) * 0.24;
     var lagY = CFG.rowLag / 100;
     var curveMix = CFG.lagCurve / 100;
-    var baseAlpha = isNarrow ? 0.45 : 1.0;
+    var baseAlpha = isNarrow ? 0.28 : 0.55;
     var hoverR = Math.max(1, (gridW * CFG.hoverRadius) / 100);
     var lift = (CFG.hoverLift / 100) * k * ptr.over;
     var bright = (CFG.hoverBright / 100) * k * ptr.over;
@@ -180,7 +180,7 @@
       for (var r = 0; r < nRows - 1; r++) {
         var m = r + 0.5 - (nRows - 1) / 2;
         var dy = Math.abs(m) / K;
-        var s = 0.5 + 0.5 * drive * Math.sin(TAU * (colPhase - lagY * dy));
+        var s = 0.78 + 0.5 * drive * Math.sin(TAU * (colPhase - lagY * dy));
         if (s < sMin) s = sMin;
         else if (s > 1) s = 1;
         s += (1 - s) * gl;
@@ -193,9 +193,9 @@
       var xd = x * dpr;
       for (var r2 = 0; r2 < nRows; r2++) {
         var y = cy + pos[r2] - mid;
-        var isSpeck = claimPulse <= 0.12 && cellHash(c, r2) < 0.075;
+        var isSpeck = claimPulse <= 0.12 && cellHash(c, r2) < 0.026;
         if (isSpeck) {
-          var shimmer = 0.84 + 0.16 * (0.5 + 0.5 * Math.sin(clock * 1.4 + c * 1.7 + r2 * 2.3));
+          var shimmer = 0.92 + 0.08 * (0.5 + 0.5 * Math.sin(clock * 0.7 + c * 1.7 + r2 * 2.3));
           ctx.fillStyle = theme.speckColor;
           ctx.globalAlpha = Math.min(1, alpha * shimmer);
         } else {
@@ -207,14 +207,14 @@
       }
     }
 
-    // 中央卡片柔和避让：用径向 destination-out 让卡片正背后的折叠条柔淡，外围 100% 饱满
+    // 中央卡片柔和避让：用径向 destination-out 让卡片正背后的折叠条柔淡，外围柔和过渡
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     var paneRect = getPaneRect();
     if (paneRect && !isNarrow) {
       var pcx = (paneRect.left + paneRect.right) * 0.5 * dpr;
       var pcy = (paneRect.top + paneRect.bottom) * 0.5 * dpr;
-      var rx = (paneRect.width * 0.52) * dpr;
-      var ry = (paneRect.height * 0.52) * dpr;
+      var rx = (paneRect.width * 0.78) * dpr;
+      var ry = (paneRect.height * 0.72) * dpr;
       var rMax = Math.max(rx, ry);
 
       ctx.save();
@@ -222,8 +222,8 @@
       ctx.translate(pcx, pcy);
       ctx.scale(rx / rMax, ry / rMax);
       var grad = ctx.createRadialGradient(0, 0, rMax * 0.22, 0, 0, rMax);
-      grad.addColorStop(0, 'rgba(0,0,0,0.82)');
-      grad.addColorStop(0.68, 'rgba(0,0,0,0.52)');
+      grad.addColorStop(0, 'rgba(0,0,0,0.96)');
+      grad.addColorStop(0.68, 'rgba(0,0,0,0.72)');
       grad.addColorStop(1, 'rgba(0,0,0,0)');
       ctx.fillStyle = grad;
       ctx.beginPath();
