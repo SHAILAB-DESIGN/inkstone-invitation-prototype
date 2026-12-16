@@ -26,9 +26,6 @@
     zju: '浙江大学'
   };
 
-  /* 非专属链接（通用入口）时的默认引导文案 */
-  var GENERIC_ORG_PROMPT = '输入邀请码获取专属席位';
-
   var DATA = {
     org: '',             // 空字符串表示非专属通用链接
     resolvedOrg: '上海交通大学', // 通用链接校验邀请码后解析出的机构名
@@ -84,7 +81,8 @@
     paneEntry: $('#paneEntry'),
     paneSuccess: $('#paneSuccess'),
     orgName: $('#orgName'),
-    orgSeat: $('#orgSeat'),
+    offer: $('#paneEntry .offer'),
+    inviteCaption: $('#inviteCaption'),
     actCode: $('#actCode'),
     actDirect: $('#actDirect'),
     accountInfo: $('#accountInfo'),
@@ -631,7 +629,7 @@
     return 'custom';
   }
 
-  /* 通用提示态（「输入邀请码获取专属席位」）仅出现在：
+  /* 通用邀请码说明仅出现在：
      需邀请码页 + 非专属通用链接 + 尚未通过校验 + 未进入机构异常结论页 */
   function shouldShowGenericPrompt() {
     if (state.phase !== 'entry') return false;
@@ -646,13 +644,9 @@
   function renderOrg() {
     var showGeneric = shouldShowGenericPrompt();
     var displayOrg = DATA.org || DATA.resolvedOrg || DEFAULT_ORG;
-    if (els.orgName) {
-      els.orgName.textContent = showGeneric ? GENERIC_ORG_PROMPT : displayOrg;
-      els.orgName.classList.toggle('is-generic', showGeneric);
-    }
-    if (els.orgSeat) {
-      els.orgSeat.hidden = showGeneric;
-    }
+    els.inviteCaption.hidden = !showGeneric;
+    els.offer.hidden = showGeneric;
+    els.orgName.textContent = displayOrg;
     $$('.offer__points, .offer__equiv').forEach(function (el) {
       el.hidden = !DATA.org;
     });
@@ -1181,7 +1175,6 @@
       DATA.org = resolved;
       DATA.resolvedOrg = resolved;
     } else {
-      // 非专属链接：展示「输入邀请码获取专属席位」
       DATA.org = '';
     }
 
@@ -1216,6 +1209,17 @@
     } else if (params.get('dialog') === 'conflict' && state.ver === 'account' && state.ex === 'email') {
       /* 保留原验收入口：?v=account&ex=email&dialog=conflict */
       setTimeout(openEmailConflict, 520);
+    } else if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      // 只在首次进入邀请页时播放，切换方案或从到账页返回时不重播。
+      var ink = $('.headline__ink', els.paneEntry);
+      function finishIntro() {
+        els.paneEntry.classList.remove('is-opening');
+        ink.removeEventListener('animationend', finishIntro);
+        ink.removeEventListener('animationcancel', finishIntro);
+      }
+      ink.addEventListener('animationend', finishIntro);
+      ink.addEventListener('animationcancel', finishIntro);
+      els.paneEntry.classList.add('is-opening');
     }
 
     requestAnimationFrame(function () {

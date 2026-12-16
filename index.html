@@ -21,7 +21,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600&family=Cormorant+Garamond:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./style.css?v=paper-hairline">
+<link rel="stylesheet" href="./style.css?v=claim-sweep">
 </head>
 <body>
 
@@ -123,9 +123,10 @@
         <canvas class="earthrise__canvas" id="earthriseCanvas" role="img" aria-label="地球从月球地平线升起的 ASCII 动画"></canvas>
       </div>
 
-      <h1 class="headline">激活 书生·端砚 机构专属席位</h1>
+      <h1 class="headline"><span class="headline__ink"><span>激活<span class="headline__bracket">【</span>书生·端砚<span class="headline__bracket">】</span></span><wbr>专属席位</span></h1>
+      <p class="invite-caption" id="inviteCaption">输入邀请码，获取专属席位</p>
 
-      <div class="offer reveal" data-reveal="2">
+      <div class="offer reveal" data-reveal="2" hidden>
         <p class="offer__org" id="orgName">上海交通大学</p>
         <p class="offer__seat" id="orgSeat">专属体验席位</p>
         <p class="offer__points">
@@ -139,7 +140,7 @@
         <!-- A 版：需邀请码 -->
         <div class="act__code" id="actCode">
           <div class="input input--solo">
-            <input id="code" name="code" type="text" inputmode="text" autocomplete="one-time-code"
+            <input id="code" name="code" type="text" inputmode="text" autocomplete="one-time-code" aria-label="邀请码"
                    value="SJTU6R28" spellcheck="false" placeholder="输入机构邀请码">
             <button class="input__paste" id="pasteBtn" type="button" title="粘贴">
               <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
@@ -454,10 +455,10 @@
 <!-- ============ Toast ============ -->
 <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
 
-<script src="./app.js?v=generic-points-hidden"></script>
+<script src="./app.js?v=ink-sweep"></script>
 <script src="./earthrise-scene.js" defer></script>
 <script src="./seal-ascii.js" defer></script>
-<script src="./luminous-fold.js?v=paper-hairline" defer></script>
-<script src="./bayer-globe.js" defer></script>
+<script src="./luminous-fold.js?v=claim-sweep" defer></script>
+<script src="./bayer-globe.js?v=globe-light" defer></script>
 </body>
 </html>

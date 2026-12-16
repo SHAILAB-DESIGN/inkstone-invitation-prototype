@@ -3,9 +3,7 @@
    - 严格对齐 Earthrise 的 200×100 网格（360×180px 下每格 1.8px）
    - 渲染工艺与 Earthrise / seal-ascii.js 完全一致：用三档实心圆点半径
      （· / • / ●）表现明暗，点与点之间保留干净留白，绝不画糊成一片的实心色块
-   - 颜色 100% 实色取自 Earthrise 同源 Token：
-     陆地/星点 = --fg-mute（暗 #9E9E9E / 浅 #7A8394）
-     海洋/海岸 = --earth-blue（暗 #88ADDD / 浅 #1554A8）
+   - 暗色用银白与冰蓝，浅色用石板灰与深蓝，保留点阵的明暗层次
    - 彻底透明背景，无多余棋盘格光晕，支持按住拖拽旋转
    ========================================================= */
 (function () {
@@ -84,17 +82,11 @@
   var dragging = false, dragSpin = 0, lastDragX = 0;
   var boostVel = 0;
 
-  // 100% 实色读取 Earthrise 同源 Token（绝不加半透明糊边）
-  var colors = {
-    ink: '#9E9E9E',
-    blue: '#88ADDD',
-  };
-
+  var colors;
   function readColors() {
-    var rootCs = getComputedStyle(document.documentElement);
-    var dark = document.documentElement.getAttribute('data-theme') !== 'light';
-    colors.ink = rootCs.getPropertyValue('--fg-mute').trim() || (dark ? '#9E9E9E' : '#7A8394');
-    colors.blue = rootCs.getPropertyValue(dark ? '--accent-hover' : '--accent').trim() || (dark ? '#88ADDD' : '#1554A8');
+    colors = document.documentElement.getAttribute('data-theme') === 'light'
+      ? { ink: '#475873', blue: '#104EA6' }
+      : { ink: '#E1E5EB', blue: '#A4D1FF' };
   }
 
   function resize() {
@@ -181,8 +173,8 @@
         var isLand = land > LAND_THRESHOLD;
         var coast = Math.abs(land - LAND_THRESHOLD) < 0.032 ? 0.16 : 0;
 
-        // 严格对齐 Earthrise 明暗映射：受光面饱满圆点 ●，过渡带 •，暗面渐隐成极小 ·
-        var lum = lam * (isLand ? 0.96 : 0.68) + coast + 0.06 * nz;
+        // 受光面饱满圆点 ●，过渡带 •，暗面渐隐成极小 ·
+        var lum = lam * (isLand ? 1.02 : 0.74) + coast + 0.10 * nz;
         // 球体最外圈柔和收边
         if (nz < 0.16) lum *= nz / 0.16;
 
@@ -191,7 +183,7 @@
         if (lvl <= 0) continue;
         if (lvl > 3) lvl = 3;
 
-        // 配色完全同源 Earthrise：海洋与大气边缘为品牌蓝，陆地为中性灰 --fg-mute
+        // 海洋与大气边缘为蓝色，陆地为银灰色
         var isBlue = !isLand || (nz < 0.24 && lam > 0.12);
         var bIdx = (isBlue ? 3 : 0) + (lvl - 1);
         buckets[bIdx].push((x + 0.5) * cellW, (y + 0.5) * cellH);

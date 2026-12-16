@@ -369,6 +369,7 @@
   /* ---------------------------------------------------------
      鼠标跟随流光边框（Spotlight Border）坐标更新
      --------------------------------------------------------- */
+  var edgeTimer;
   function updatePaneSpotlight(clientX, clientY, visible) {
     var panes = document.querySelectorAll('.pane--entry, .pane--success');
     for (var i = 0; i < panes.length; i++) {
@@ -376,6 +377,7 @@
       if (p.hidden) continue;
       if (!visible) {
         p.style.setProperty('--spot-op', '0');
+        p.style.removeProperty('--edge-shift');
         continue;
       }
       var r = p.getBoundingClientRect();
@@ -385,6 +387,15 @@
       p.style.setProperty('--mx', ((clientX - r.left) * p.offsetWidth / r.width).toFixed(1) + 'px');
       p.style.setProperty('--my', ((clientY - r.top) * p.offsetHeight / r.height).toFixed(1) + 'px');
       p.style.setProperty('--spot-op', near ? '1' : '0');
+      // 银光仅轻微跟随，停止移动后平滑回到中央。
+      if (near && theme.dark && !reduced) {
+        var offset = Math.max(-1, Math.min(1, 2 * (clientX - r.left) / r.width - 1));
+        p.style.setProperty('--edge-shift', (offset * 12).toFixed(2) + '%');
+        clearTimeout(edgeTimer);
+        edgeTimer = setTimeout(function () {
+          panes.forEach(function (pane) { pane.style.removeProperty('--edge-shift'); });
+        }, 450);
+      }
     }
   }
 
@@ -406,9 +417,15 @@
   function onCountDone() {
     var pts = document.getElementById('certPoints');
     if (!pts) return;
-    pts.classList.remove('is-locked');
-    void pts.offsetWidth;
+    function finishSweep() {
+      pts.classList.remove('is-locked');
+      pts.removeEventListener('animationend', finishSweep);
+      pts.removeEventListener('animationcancel', finishSweep);
+    }
     pts.classList.add('is-locked');
+    if (getComputedStyle(pts).animationName !== 'inkSweep') return finishSweep();
+    pts.addEventListener('animationend', finishSweep);
+    pts.addEventListener('animationcancel', finishSweep);
   }
 
   window.InkstoneWaveFX = {

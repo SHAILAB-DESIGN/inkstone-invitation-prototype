@@ -327,6 +327,7 @@
        框本身成为一层次而不是贴着内容 */
   --content: 560px;
   --content-entry: var(--content);
+  --entry-width: 380px;
   --voucher: 440px;
 }
 
@@ -674,8 +675,8 @@ a { color: inherit; text-decoration: none; }
 
 /* Earthrise：与操作区同宽，保留原场景 2:1 比例；脚本失败时不留空位 */
 .earthrise {
-  --earth-ink: var(--fg-mute);       /* text/Mute：月面、陆地与星空 */
-  --earth-blue: var(--accent);       /* light brand/blue-6 */
+  --earth-ink: #606C80;
+  --earth-blue: var(--accent-hover);
   display: none;
   width: 100%;
   max-width: 360px;
@@ -683,7 +684,8 @@ a { color: inherit; text-decoration: none; }
   color: var(--earth-ink);
 }
 [data-theme="dark"] .earthrise {
-  --earth-blue: var(--accent-hover); /* dark brand/blue-7：略浅、更易辨认 */
+  --earth-ink: #B8B8B8;
+  --earth-blue: #9DC9FF;
 }
 .earthrise.is-ready { display: block; }
 .earthrise__canvas {
@@ -906,7 +908,7 @@ a { color: inherit; text-decoration: none; }
    --------------------------------------------------------- */
 .act {
   width: 100%;
-  max-width: 360px;
+  max-width: var(--entry-width);
   margin-top: var(--s-40);
 }
 /* 邀请码与免邀请码操作区至少保留 100px（44 输入 + 12 间隙 + 44 按钮），
@@ -1187,6 +1189,10 @@ a { color: inherit; text-decoration: none; }
   border: 1px solid var(--paper-line);
   border-radius: var(--r-sm);
   text-align: center;
+}
+[data-theme="dark"] .cert__sheet {
+  --fg-mute: #BEBEC2;
+  --fg-faint: #AEAEB3;
 }
 .cert__org {
   margin: var(--s-16) 0 0;
@@ -1682,22 +1688,14 @@ a { color: inherit; text-decoration: none; }
   .act { margin-top: var(--s-32); max-width: none; }
   .input input { font-size: 16px; }         /* 防止 iOS 聚焦缩放 */
 
-  /* 原型开关在窄屏改为固定在顶栏下方
-     - 原来是随文档流排在页脚后面（为了不遮挡邮箱箭头和领取按钮），但页脚改成
-       吸底之后，它正好落在页脚上沿的渐隐带里：暗色下是一块淡淡的方框，
-       浅色下直接是一张白卡片从链接背后透出来。任何"半透明的贴底条"都会
-       把身后的东西透出来，所以只能让它离开那块区域
-     - 放在顶栏下方而不是页脚下沿之上：页脚高度是内容撑出来的，写死偏移在
-       带安全区的机型上会错位；顶部只需要避开 56px 的顶栏，没有这个耦合
-     - 覆盖的是 earthrise 插画那块装饰区，不挡标题、输入框、按钮和协议链接 */
+  /* 窄屏将原型开关排在卡片下方，避免覆盖地球和表单。 */
   .switch {
-    position: fixed;
-    top: calc(56px + var(--s-8));
-    right: var(--s-12);
-    bottom: auto;
+    position: relative;
+    inset: auto;
+    z-index: 1;
     width: max-content;
     max-width: calc(100% - 24px);
-    margin: 0;
+    margin: var(--s-16) auto;
     padding: var(--s-6);
     gap: var(--s-6);
   }
@@ -1731,24 +1729,16 @@ a { color: inherit; text-decoration: none; }
   .modal--wide .modal__head { text-align: left; padding-right: var(--s-32); }
   .modal--wide .modal__title { font-size: 17px; }
 
-  /* 页脚在窄屏是吸底的：高度直接等于"被盖住的屏幕面积"，必须贴着内容收。
-     原来底部留 88px 是为了避开当时固定在右下角的原型开关，开关改成随文档流
-     之后这块就成了纯空白 —— 一行渐变过渡带拖到 125px 高，链接会浮在没有
-     底色的透明区上，和正文叠在一起。现在只留 12px + 安全区 */
+  /* 页脚保持吸底，开关可随页面滚动至页脚上方。 */
   .foot {
+    order: 1;
     padding: var(--s-12) var(--s-20) calc(var(--s-12) + env(safe-area-inset-bottom, 0));
   }
+  .foot::before { height: 16px; }
+  html { scroll-padding-bottom: 64px; }
   .foot__links { margin-top: 0; }
 
   .toasts { bottom: calc(96px + env(safe-area-inset-bottom, 0)); }
-}
-
-/* 窄且矮（SE 等 320×568~720）再压一档纵向节奏，保证一屏不出滚动条 */
-@media (max-width: 639px) and (max-height: 760px) {
-  .pane { padding: var(--s-16) 0 var(--s-16); }
-  .offer { margin-top: var(--s-24); }
-  .offer__points { margin-top: var(--s-16); }
-  .act { margin-top: var(--s-20); }
 }
 
 /* 矮屏（横屏 / 小笔电）压缩纵向节奏 */
@@ -1807,21 +1797,24 @@ a { color: inherit; text-decoration: none; }
 }
 
 /* 标题明度反差：保留克制科技编辑感 */
-.headline .hl-dim {
+.headline__bracket {
   color: var(--fg-mute);
-  font-weight: 400;
+  font-size: .86em;
+  vertical-align: .055em;
 }
+.headline__bracket:first-child { margin-inline-start: .08em; }
+.headline__bracket:last-child { margin-inline-end: .08em; }
 
-/* 暗色模式信封：纯正哑光黑卡三档明度阶梯 + 利落细银灰发丝切边（仅作用于暗色，不覆盖浅色） */
+/* 暗色信封：石墨灰内里、折翼、前片与银灰信纸逐层提亮。 */
 :root:not([data-theme="light"]),
 [data-theme="dark"] {
-  --paper-bg: #1B1B1E;
-  --paper-line: #2F2F34;
-  --paper-rule: #252529;
-  --env-back: #0D0D0E;
-  --env-flap: #121214;
-  --env-front: #141416;
-  --env-edge: #2B2B30;
+  --paper-bg: #353537;
+  --paper-line: #616164;
+  --paper-rule: #49494C;
+  --env-back: #19191A;
+  --env-flap: #232325;
+  --env-front: #29292B;
+  --env-edge: #505053;
   --env-grain: #000000;
   --claim-edge-soft: rgba(118, 161, 218, .38);
 }
@@ -1842,19 +1835,8 @@ a { color: inherit; text-decoration: none; }
 #certPoints {
   cursor: pointer;
 }
-#certPoints.is-locked {
-  animation: claimPointsLock .65s steps(6, end);
-}
-@keyframes claimPointsLock {
-  0%   { color: var(--accent); }
-  50%  { color: var(--fg-strong); }
-  75%  { color: var(--accent); }
-  100% { color: var(--fg-strong); }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .pane--success.is-claim-pulse,
-  #certPoints.is-locked {
+  .pane--success.is-claim-pulse {
     animation: none !important;
   }
 }
@@ -1938,17 +1920,40 @@ a { color: inherit; text-decoration: none; }
   mask-composite: intersect;
 }
 
-/* 中性黑卡面和银灰切边分层绘制，背光集中在上沿 */
+/* 卡片中部提亮，保留中性黑边缘和银灰切边。 */
 [data-theme="dark"] .pane--entry,
 [data-theme="dark"] .pane--success {
   --pane-edge: transparent;
   border-color: var(--pane-edge);
   background:
+    radial-gradient(ellipse 66% 72% at 50% 46%, rgba(255, 255, 255, .085), transparent 100%) padding-box,
     linear-gradient(#1C1C1C, #141414) padding-box,
     linear-gradient(#606060, #424242 48%, #303030) border-box;
   box-shadow:
     0 22px 44px -12px rgba(0, 0, 0, .65),
     0 -12px 88px rgba(255, 255, 255, .055);
+}
+
+/* 银色切边仅覆盖上沿中央，两层柔光向上下各扩散 40px。 */
+[data-theme="dark"] .pane::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  z-index: 3;
+  top: -41px;
+  left: 22%;
+  width: 56%;
+  height: 81px;
+  background:
+    linear-gradient(90deg, transparent, rgba(255,255,255,.46) 30%, rgba(255,255,255,.9), rgba(255,255,255,.46) 70%, transparent) center / 72% 1px no-repeat,
+    radial-gradient(ellipse 32% 12% at center, rgba(255,255,255,.12), transparent),
+    radial-gradient(ellipse closest-side, rgba(255,255,255,.075), transparent);
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  [data-theme="dark"] .pane::after {
+    transform: translateX(var(--edge-shift, 0%));
+    transition: transform .7s cubic-bezier(.2,.65,.3,1);
+  }
 }
 
 /* 跟随鼠标的装饰层独立控制透明度，避免被入场动画锁定。 */
@@ -2265,7 +2270,7 @@ a { color: inherit; text-decoration: none; }
 /* #2 礼遇区内嵌铭牌框：1px 发丝框 + 哑光微内底 + 四角 6px 精密微角标 */
 .offer {
   position: relative;
-  max-width: 364px;
+  max-width: var(--entry-width);
   margin-left: auto;
   margin-right: auto;
   padding: 22px 24px 20px;
@@ -2527,19 +2532,65 @@ a { color: inherit; text-decoration: none; }
   content: none;
 }
 
-/* 通用链接（非机构专属 URL）时的引导提示态 */
-.offer__org.is-generic {
+/* 通用入口的说明紧随标题，和下方的表单操作区分开。 */
+.invite-caption {
+  margin: var(--s-12) 0 0;
+  color: var(--fg-default);
   font-size: 16px;
-  font-weight: 500;
+  line-height: 1.6;
   letter-spacing: .04em;
-  padding: 11px 18px;
 }
 
-/* 3. 主标题「激活 书生·端砚 机构专属席位」单行克制比例 */
+/* 3. 邀请页主标题 */
 #paneEntry .headline {
   font-size: clamp(22px, 1.45vw + 14px, 34px);
   line-height: 1.45;
   letter-spacing: .02em;
+}
+.headline__ink { display: block; }
+.headline__ink > span { white-space: nowrap; }
+
+/* 两层弧形色带稍微错开，在品牌名附近放缓，只给字形着色。 */
+@media (prefers-reduced-motion: no-preference) {
+  .stage.is-ready .pane--entry.is-opening::after {
+    animation: edgeIn .5s ease-out both;
+  }
+  .stage.is-ready .pane--entry.is-opening > .earthrise { animation-delay: .12s; }
+  .stage.is-ready .pane--entry.is-opening > .headline { animation-delay: .21s; }
+  .is-ready .is-opening .headline__ink {
+    animation: inkSweep 1.6s .68s cubic-bezier(.3,.05,.65,.95) both;
+  }
+  @supports (background-clip: text) or (-webkit-background-clip: text) {
+    #certPoints.is-locked {
+      animation: inkSweep 1.3s cubic-bezier(.3,.05,.65,.95) both;
+    }
+    .is-ready .is-opening .headline__ink,
+    #certPoints.is-locked {
+      --ink-glint: #C4E5FF;
+      --ink-wave: #6BA7F5;
+      color: transparent;
+      background-color: var(--fg-strong);
+      background-image:
+        radial-gradient(ellipse 25% 95% at 50% 14%, var(--ink-glint), transparent),
+        radial-gradient(ellipse 49% 105% at 50% 75%, var(--ink-wave) 10%, var(--accent) 34%, transparent 100%);
+      background-size: 50% 100%;
+      background-repeat: no-repeat;
+      -webkit-background-clip: text;
+      background-clip: text;
+    }
+    [data-theme="light"] .is-ready .is-opening .headline__ink,
+    [data-theme="light"] #certPoints.is-locked {
+      --ink-glint: #4280C8;
+      --ink-wave: #1554A8;
+    }
+  }
+}
+@keyframes edgeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes inkSweep {
+  0%   { background-position: -100% 0, -100% 0; }
+  36%  { background-position: 24% 0, 9% 0; }
+  58%  { background-position: 53% 0, 64% 0; }
+  100% { background-position: 200% 0, 200% 0; }
 }
 
 /* 4. tokens 标识加大字号并提高双色模式下的对比度与清晰度 */
@@ -2625,7 +2676,18 @@ a { color: inherit; text-decoration: none; }
     padding-top: 44px;
     padding-bottom: 28px;
   }
-  .offer__org.is-generic {
+  .invite-caption {
     font-size: 15px;
   }
+}
+
+@media (max-width: 639px) and (max-height: 760px) {
+  #paneEntry .headline { font-size: clamp(18px, calc(8vw - 8px), 22px); }
+  .earthrise { max-width: 230px; margin-bottom: var(--s-12); }
+  .offer { margin-top: var(--s-16); padding: var(--s-12); }
+  .offer__org { padding: var(--s-8) var(--s-12); }
+  .offer__points { margin-top: var(--s-8); }
+  .act { margin-top: var(--s-16); }
+  .offer__equiv { margin-top: var(--s-4); }
+  .act__note { margin-top: var(--s-8); }
 }
