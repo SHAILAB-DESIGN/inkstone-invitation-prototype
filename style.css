@@ -55,7 +55,7 @@
   --fg-faint: #717171;    /* dark text/Faint   = neutral-450 */
 
   /* 底色：canvas < surface < fill < raised */
-  --bg-canvas: #101010;   /* dark surface/Light      = neutral-900 */
+  --bg-canvas: #0C0C0C;
   --bg-surface: #1B1B1B;  /* dark surface/White      = neutral-850 */
   --bg-fill: #2B2B2B;     /* dark surface/Fill       = neutral-750 */
   --bg-raised: #3C3C3C;   /* dark surface/Deep       = neutral-650 */
@@ -117,8 +117,8 @@
      - 光提 alpha 不够：0→100% 的线性斜坡跨满 64px，平均覆盖率只有 alpha/2，
        贴边处也只剩四成——所以由 --bar-hold 决定「压到哪儿开始放」，
        剩下 50% 才开始渐隐，重色端才有分量，而 100% 处仍是全透明，衔接不变 */
-  --bar-solid: rgba(16, 16, 16, .92);
-  --bar-clear: rgba(16, 16, 16, 0);
+  --bar-solid: rgba(12, 12, 12, .92);
+  --bar-clear: rgba(12, 12, 12, 0);
   /* 重色端压到 50% 才开始渐隐；两个主题共用，改这一处即可调浓淡 */
   --bar-hold: 50%;
   --modal-border: rgba(255, 255, 255, .09);
@@ -1598,7 +1598,7 @@ a { color: inherit; text-decoration: none; }
 }
 
 /* 桌面常规屏高：收紧竖向节奏，保证从 1280×800 起一屏容纳 */
-@media (min-width: 1024px) and (max-height: 940px) {
+@media (min-width: 1024px) and (max-height: 1040px) {
   .pane { padding-top: var(--s-12); padding-bottom: var(--s-16); }
   /* 信笺底部留白 46px 时，最后一行「领取时间」离袋口折线只剩 7px，
      和上方 16px 的行距咬得太死；补到 56px 后是 17px，与 1080 那档一致。
@@ -1793,16 +1793,17 @@ a { color: inherit; text-decoration: none; }
   z-index: 0;
 }
 
-/* 浅色模式外围留白收敛：暖纸底色 + 卡片纯平微浮起（遵循无 shadow 规范） */
+/* 亮色卡片以中性灰细线和浅色上沿区分暖灰背景 */
 [data-theme="light"] {
-  --bg-canvas: #F3F3EE;
-  --pane-edge: #C4C8D0;
-  --bar-solid: rgba(243, 243, 238, .92);
-  --bar-clear: rgba(243, 243, 238, 0);
+  --bg-canvas: #EBEBE7;
+  --pane-edge: #BCBCB8;
+  --bar-solid: rgba(235, 235, 231, .92);
+  --bar-clear: rgba(235, 235, 231, 0);
 }
 [data-theme="light"] .pane--entry,
 [data-theme="light"] .pane--success {
-  background: rgba(247, 247, 243, .46);
+  background: #FFF;
+  border-top-color: #CECECA;
 }
 
 /* 标题明度反差：保留克制科技编辑感 */
@@ -1904,9 +1905,9 @@ a { color: inherit; text-decoration: none; }
 
 :root:not([data-theme="light"]),
 [data-theme="dark"] {
-  --spot-hi: rgba(220, 236, 255, .92);
-  --spot-mid: rgba(118, 161, 218, .62);
-  --spot-fill: rgba(118, 161, 218, .075);
+  --spot-hi: rgba(255, 255, 255, .88);
+  --spot-mid: rgba(224, 224, 224, .46);
+  --spot-fill: rgba(255, 255, 255, .038);
   --glow-top: rgba(53, 115, 197, .24);
   --glow-bot: rgba(118, 161, 218, .12);
   --glow-surge: rgba(118, 161, 218, .34);
@@ -1937,11 +1938,26 @@ a { color: inherit; text-decoration: none; }
   mask-composite: intersect;
 }
 
-/* 暗色模式卡片补一层轻透深底，让流光边框与体积光层次更立体 */
+/* 中性黑卡面和银灰切边分层绘制，背光集中在上沿 */
 [data-theme="dark"] .pane--entry,
 [data-theme="dark"] .pane--success {
-  background: rgba(16, 17, 20, .38);
+  --pane-edge: transparent;
+  border-color: var(--pane-edge);
+  background:
+    linear-gradient(#1C1C1C, #141414) padding-box,
+    linear-gradient(#606060, #424242 48%, #303030) border-box;
+  box-shadow:
+    0 22px 44px -12px rgba(0, 0, 0, .65),
+    0 -12px 88px rgba(255, 255, 255, .055);
 }
+
+/* 跟随鼠标的装饰层独立控制透明度，避免被入场动画锁定。 */
+.stage.is-ready .pane > :is(.pane__spot-border, .pane__spot-fill, .pane__dots-lit) {
+  animation: none;
+  transform: none;
+  opacity: calc(var(--spot-op) * .55);
+}
+.pane__orbits { filter: opacity(.7); }
 
 /* 2. Linear / Vercel 风格鼠标跟随流光边框（Spotlight Border） */
 .pane--entry,
@@ -1954,7 +1970,7 @@ a { color: inherit; text-decoration: none; }
 .pane__spot-border {
   position: absolute;
   inset: -1px;
-  padding: 1.5px;
+  padding: 1px;
   pointer-events: none;
   z-index: 3;
   opacity: var(--spot-op);
@@ -2182,11 +2198,11 @@ a { color: inherit; text-decoration: none; }
 /* === 卡片内微距点阵底纹（静谧 18px 点阵 + 鼠标流光局部点亮） === */
 :root:not([data-theme="light"]),
 [data-theme="dark"] {
-  --pane-dot-base: rgba(255, 255, 255, .07);
-  --pane-dot-lit: rgba(136, 173, 221, .34);
+  --pane-dot-base: rgba(255, 255, 255, .049);
+  --pane-dot-lit: rgba(255, 255, 255, .22);
 }
 [data-theme="light"] {
-  --pane-dot-base: rgba(26, 35, 50, .085);
+  --pane-dot-base: rgba(45, 45, 40, .045);
   --pane-dot-lit: rgba(21, 84, 168, .32);
 }
 
@@ -2296,7 +2312,7 @@ a { color: inherit; text-decoration: none; }
   --orbit-stroke: rgba(255, 255, 255, .085);
   --orbit-dash: rgba(255, 255, 255, .11);
   --orbit-faint: rgba(255, 255, 255, .055);
-  --orbit-blue: rgba(118, 161, 218, .55);
+  --orbit-blue: rgba(220, 220, 220, .35);
 }
 
 [data-theme="light"] {
@@ -2344,8 +2360,8 @@ a { color: inherit; text-decoration: none; }
 }
 
 
-/* === 桌面高分便携屏（如 1470×956 扣除浏览器栏后视口高约 820~940px）首屏完整适配 === */
-@media (max-height: 940px) and (min-width: 640px) {
+/* === 桌面高分便携屏（如 1470×956 扣除浏览器栏后视口高约 820~1040px）首屏完整适配 === */
+@media (max-height: 1040px) and (min-width: 640px) {
   .main {
     padding-top: 20px;
     padding-bottom: 20px;
@@ -2389,6 +2405,7 @@ a { color: inherit; text-decoration: none; }
   .act {
     margin-top: 20px;
   }
+  .foot::before { height: 20px; }
   .foot {
     padding-top: 8px;
     padding-bottom: 12px;
@@ -2556,7 +2573,7 @@ a { color: inherit; text-decoration: none; }
 }
 
 /* 5. 矮屏与移动端同步更新（无底部 folio 后的更均衡留白） */
-@media (max-height: 940px) and (min-width: 640px) {
+@media (max-height: 1040px) and (min-width: 640px) {
   .pane.pane--entry,
   .pane.pane--success {
     padding-top: 44px;

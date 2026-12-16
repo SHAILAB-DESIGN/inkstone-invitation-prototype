@@ -157,6 +157,8 @@
     var bright = (CFG.hoverBright / 100) * k * ptr.over;
     var TAU = Math.PI * 2;
     var strLen = TEXT.length;
+    var pane = getPaneRect();
+    var fadeWidth = isNarrow ? 24 : (theme.dark ? 88 : 140);
 
     for (var c = 0; c < cols; c++) {
       var x = x0 + c * pitchPx;
@@ -191,47 +193,32 @@
 
       var colBaseFill = claimPulse > 0.12 ? theme.accentColor : theme.baseColor;
       var xd = x * dpr;
+      var edgeX = pane ? Math.max(pane.left - x, x - pane.right, 0) : fadeWidth;
       for (var r2 = 0; r2 < nRows; r2++) {
         var y = cy + pos[r2] - mid;
+        // 按字符到卡片的距离淡出，四角和直边保持相同的留白。
+        var opacity = alpha;
+        if (pane && edgeX < fadeWidth) {
+          var edgeY = Math.max(pane.top - y, y - pane.bottom, 0);
+          var t = Math.min(1, Math.hypot(edgeX, edgeY) / fadeWidth);
+          opacity *= t * t * (3 - 2 * t);
+          if (!opacity) continue;
+        }
         var isSpeck = claimPulse <= 0.12 && cellHash(c, r2) < 0.026;
         if (isSpeck) {
           var shimmer = 0.92 + 0.08 * (0.5 + 0.5 * Math.sin(clock * 0.7 + c * 1.7 + r2 * 2.3));
           ctx.fillStyle = theme.speckColor;
-          ctx.globalAlpha = Math.min(1, alpha * shimmer);
+          ctx.globalAlpha = Math.min(1, opacity * shimmer);
         } else {
           ctx.fillStyle = colBaseFill;
-          ctx.globalAlpha = alpha;
+          ctx.globalAlpha = opacity;
         }
         ctx.setTransform(1, 0, 0, 1, xd, y * dpr);
         ctx.fillText(ch, 0, 0);
       }
     }
 
-    // 中央卡片柔和避让：用径向 destination-out 让卡片正背后的折叠条柔淡，外围柔和过渡
     ctx.setTransform(1, 0, 0, 1, 0, 0);
-    var paneRect = getPaneRect();
-    if (paneRect && !isNarrow) {
-      var pcx = (paneRect.left + paneRect.right) * 0.5 * dpr;
-      var pcy = (paneRect.top + paneRect.bottom) * 0.5 * dpr;
-      var rx = (paneRect.width * 0.78) * dpr;
-      var ry = (paneRect.height * 0.72) * dpr;
-      var rMax = Math.max(rx, ry);
-
-      ctx.save();
-      ctx.globalCompositeOperation = 'destination-out';
-      ctx.translate(pcx, pcy);
-      ctx.scale(rx / rMax, ry / rMax);
-      var grad = ctx.createRadialGradient(0, 0, rMax * 0.22, 0, 0, rMax);
-      grad.addColorStop(0, 'rgba(0,0,0,0.96)');
-      grad.addColorStop(0.68, 'rgba(0,0,0,0.72)');
-      grad.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.fillStyle = grad;
-      ctx.beginPath();
-      ctx.arc(0, 0, rMax, 0, TAU);
-      ctx.fill();
-      ctx.restore();
-    }
-
     ctx.globalCompositeOperation = 'source-over';
     ctx.globalAlpha = 1;
   }
@@ -395,8 +382,8 @@
       // 鼠标进入卡片及外扩 90px 感应区时平滑点亮流光边框
       var near = clientX >= r.left - 90 && clientX <= r.right + 90 &&
                  clientY >= r.top - 90 && clientY <= r.bottom + 90;
-      p.style.setProperty('--mx', (clientX - r.left).toFixed(1) + 'px');
-      p.style.setProperty('--my', (clientY - r.top).toFixed(1) + 'px');
+      p.style.setProperty('--mx', ((clientX - r.left) * p.offsetWidth / r.width).toFixed(1) + 'px');
+      p.style.setProperty('--my', ((clientY - r.top) * p.offsetHeight / r.height).toFixed(1) + 'px');
       p.style.setProperty('--spot-op', near ? '1' : '0');
     }
   }
